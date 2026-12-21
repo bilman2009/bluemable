@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>블루마블 온라인</title>
+<style>
+:root{font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:#f7f3e8;background:#0b1220}
+*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 12% 18%,rgba(233,185,73,.14),transparent 30%),radial-gradient(circle at 85% 78%,rgba(72,149,239,.16),transparent 32%),linear-gradient(145deg,#08101d,#101b2e 55%,#0b1220);z-index:-2}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 85%);z-index:-1}
+#app{min-height:100vh}
+.home{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:3rem;max-width:1100px;margin:0 auto;padding:3rem 1.5rem}
+.hero{padding:2rem 1rem}.logo-mark{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#f2cf72,#c99225);color:#10131b;font-weight:900;letter-spacing:-.04em;box-shadow:0 14px 40px rgba(226,177,63,.2);margin-bottom:2rem}
+.eyebrow{margin:0 0 .7rem;color:#e5bd5d;font-size:.72rem;font-weight:700;letter-spacing:.18em}
+.hero h1{margin:0;font-size:clamp(3.4rem,8vw,6rem);line-height:.98;letter-spacing:-.07em;font-weight:900}
+.hero-copy{margin:1.6rem 0 0;color:#9ba9bf;line-height:1.8}
+.panel{background:rgba(17,27,44,.78);border:1px solid rgba(255,255,255,.08);border-radius:28px;box-shadow:0 30px 90px rgba(0,0,0,.35);backdrop-filter:blur(18px)}
+.home-panel{padding:2rem}.panel.narrow{width:min(440px,calc(100vw - 2rem));padding:2rem}
+.field{display:grid;gap:.55rem;margin-bottom:1rem}.field span{color:#b8c2d3;font-size:.83rem;font-weight:700}
+.field input,.code-input{width:100%;padding:.9rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(5,11,21,.6);color:#fff;outline:none;transition:.2s}
+.field input:focus,.code-input:focus{border-color:#e5bd5d;box-shadow:0 0 0 3px rgba(229,189,93,.12)}
+.primary,.secondary,.ghost{border:0;border-radius:14px;padding:.95rem 1.2rem;font-weight:800;transition:.16s}
+.primary{width:100%;background:linear-gradient(145deg,#f1cf73,#cf9c2e);color:#17130a}
+.secondary{background:rgba(255,255,255,.09);color:#f4f0e5;border:1px solid rgba(255,255,255,.1)}
+.ghost{background:transparent;color:#aeb9c9}.small{padding:.6rem .9rem;font-size:.83rem}
+.divider{display:flex;align-items:center;gap:1rem;margin:1.2rem 0;color:#66748a;font-size:.75rem}.divider::before,.divider::after{content:'';height:1px;flex:1;background:rgba(255,255,255,.09)}
+.join-row{display:grid;grid-template-columns:1fr auto;gap:.6rem}.code-input{letter-spacing:.18em;font-weight:800;text-align:center}
+.error{color:#ff8f8f;font-size:.85rem;line-height:1.5}.hint{margin:1.2rem 0 0;color:#748197;font-size:.76rem;text-align:center}.muted{color:#9ba9bf;line-height:1.7}.center{text-align:center}
+.center-screen{min-height:100vh;display:grid;place-items:center;padding:1rem}
+.lobby{width:min(980px,calc(100% - 2rem));margin:0 auto;padding:2rem 0 3rem}
+.lobby-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin-bottom:1.6rem}.lobby-head>:first-child{justify-self:start}.lobby-head>:last-child{justify-self:end}.lobby-head h1{margin:0;font-size:1.8rem}
+.room-code-card{padding:1.3rem 1.5rem;border-radius:22px;background:linear-gradient(120deg,rgba(231,190,92,.15),rgba(255,255,255,.03));border:1px solid rgba(231,190,92,.22);text-align:center;margin-bottom:1.3rem}
+.room-code-card span{color:#b6a16b;font-size:.75rem;font-weight:700;letter-spacing:.15em}.room-code-card strong{display:block;margin:.25rem 0;font-size:2.4rem;letter-spacing:.28em;color:#f4d481}.room-code-card p{margin:0;color:#8e9aae;font-size:.8rem}
+.player-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}.player-card{display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:18px;background:rgba(18,29,47,.75);border:1px solid rgba(255,255,255,.07);position:relative}
+.player-card.ready{border-color:rgba(94,211,151,.38);background:rgba(22,46,40,.55)}.player-card.empty{opacity:.45;border-style:dashed}
+.avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#263a5d,#17253d);color:#f0cd76;font-weight:900}
+.player-info{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:.4rem}.name-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:.62rem;background:#e5bd5d;color:#1a160c;padding:.16rem .35rem;border-radius:5px;font-weight:900}.status{display:block;margin-top:.18rem;color:#6f7f96;font-size:.72rem}.status.online{color:#68d49a}.status.online::before{content:'●';font-size:.55rem;margin-right:.3rem}
+.seat{color:#506079;font-size:.8rem;font-weight:800}.ready-tag{position:absolute;right:.8rem;bottom:.7rem;color:#77859a;font-size:.65rem}.ready-tag.on{color:#68d49a}
+.lobby-actions{display:flex;gap:.7rem;margin-top:1.2rem}.ready-button{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:1rem;font-weight:800}.ready-button.cancel{border-color:rgba(229,189,93,.4);color:#e5bd5d}.start{flex:1.4}
+.game-page{width:min(1180px,calc(100% - 1.5rem));margin:0 auto;padding:1.4rem 0 2rem}
+.game-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;margin-bottom:1rem}.game-head h1{margin:0;font-size:1.5rem}.game-head>:last-child{justify-self:end}
+.turn-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:.55rem 1rem;text-align:center}.turn-pill span{display:block;color:#7e8ba0;font-size:.62rem}.turn-pill strong{color:#f0cd76;font-size:.9rem}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:1rem;align-items:start}.board-wrap{min-width:0}
+.board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:2px;padding:8px;border-radius:24px;background:#0a1524;border:1px solid rgba(240,205,118,.18);box-shadow:0 25px 70px rgba(0,0,0,.4),inset 0 0 50px rgba(0,0,0,.35)}
+.space{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:5px;padding:2px;background:#172235;border-top:3px solid #263a57;font-size:clamp(5px,.68vw,9px);text-align:center}
+.space-name{line-height:1.05;font-weight:700;word-break:keep-all}.space-price{color:#d8bd76;font-size:.86em}
+.space.group-1{border-top-color:#8b5cf6}.space.group-2{border-top-color:#f59e0b}.space.group-3{border-top-color:#10b981}.space.group-4{border-top-color:#ef4444}
+.space.gold{background:linear-gradient(145deg,#352b17,#1e1a10);border-top-color:#e5bd5d;color:#f2d481}.space.island,.space.space{background:#102a2f;border-top-color:#2dd4bf}.space.fund_office,.space.fund{background:#241a33;border-top-color:#a78bfa}
+.space.start{background:linear-gradient(145deg,#3b3017,#1f190b);border-top-color:#f2cf72;color:#f6dc92}.space.corner{border-radius:8px}.space.corner .space-name{font-size:1.25em}
+.tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;min-height:10px}.token{width:clamp(11px,1.65vw,19px);height:clamp(11px,1.65vw,19px);border-radius:50%;display:grid;place-items:center;color:#10131b;font-size:clamp(5px,.62vw,8px);font-weight:900;border:1.5px solid rgba(255,255,255,.65);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.token.active{outline:2px solid #fff;outline-offset:1px;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,255,255,.12)}}
+.board-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;border-radius:16px;padding:1rem;background:radial-gradient(circle at 50% 30%,rgba(229,189,93,.08),transparent 60%)}
+.board-title{margin:0;color:rgba(240,205,118,.32);font-size:clamp(1rem,2.8vw,2.5rem);font-weight:900;letter-spacing:.22em}.dice-display{display:flex;gap:.55rem}.dice-display div{width:clamp(38px,5vw,64px);aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:#f3ead4;color:#151a22;font-size:clamp(1.2rem,2.4vw,2rem);font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.dice-sum{margin:0;color:#d9c27d;font-size:.8rem}.board-event{margin:0;color:#8491a5;font-size:clamp(.6rem,1.1vw,.8rem);text-align:center;max-width:270px;line-height:1.5}
+.game-side{display:grid;gap:.8rem}.turn-card{padding:1.2rem}.my-turn{margin:0 0 .8rem;color:#f0cd76;font-weight:900;font-size:1.05rem}.turn-card .muted{margin:0 0 .8rem}.move-message{margin:.8rem 0 0;color:#9be3bd;font-size:.8rem;line-height:1.6}
+.player-list{display:grid;gap:.55rem}.game-player{display:flex;align-items:center;gap:.65rem;padding:.75rem .85rem;border-radius:15px;background:rgba(18,29,47,.72);border:1px solid rgba(255,255,255,.07)}.game-player.current{border-color:rgba(240,205,118,.4);background:rgba(54,43,20,.45)}
+.player-dot{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;color:#111827;font-weight:900}.game-player div{flex:1;min-width:0}.game-player strong{display:block;font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.game-player span{display:block;color:#8290a4;font-size:.7rem;margin-top:.12rem}.turn-badge{color:#f0cd76!important;font-size:.65rem!important;font-weight:900}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.15);border-top-color:#e5bd5d;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.game-layout{grid-template-columns:1fr}.game-side{grid-template-columns:1fr 1fr}.game-side .turn-card{grid-column:1/-1}.game-head{grid-template-columns:1fr auto}.game-head .turn-pill{grid-row:2;grid-column:1/-1;justify-self:stretch}}
+@media(max-width:780px){.home{grid-template-columns:1fr;gap:1rem;padding-top:2rem}.hero{text-align:center;padding-bottom:0}.logo-mark{margin:0 auto 1.5rem}.hero-copy br{display:none}.player-grid{grid-template-columns:1fr}.lobby-head{grid-template-columns:auto 1fr auto}.lobby-head h1{font-size:1.4rem}}
+@media(max-width:560px){.game-side{grid-template-columns:1fr}.board{gap:1px;padding:4px;border-radius:16px}.space{border-radius:3px;border-top-width:2px}.space-price{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+function createClient(url,key){
+  const base=url.replace(/\/$/,'')+'/rest/v1';
+  const common={'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json'};
+  async function request(path,opt={}){
+    let res;
+    try{
+      res=await fetch(base+path,{...opt,headers:{...common,...(opt.headers||{})}});
+    }catch(e){
+      return {data:null,error:{message:'네트워크 오류: '+e.message,code:'NETWORK'}};
+    }
+    const text=await res.text();
+    let data=null;
+    try{ data=text?JSON.parse(text):null; }catch{ data=text; }
+    if(!res.ok){
+      const message=(data&&(data.message||data.hint||data.details))||text||('HTTP '+res.status);
+      return {data:null,error:{message,code:data&&data.code,details:data}};
+    }
+    return {data,error:null};
+  }
+  class Query{
+    constructor(table){this.table=table;this.method='GET';this.cols='*';this.filters=[];this.body=null;this.singleMode=false;this.orderBy=null;this.max=null;}
+    select(cols='*'){this.method='GET';this.cols=cols;return this;}
+    eq(col,val){this.filters.push(encodeURIComponent(col)+'=eq.'+encodeURIComponent(val));return this;}
+    order(col,o={}){this.orderBy='order='+encodeURIComponent(col)+'.'+(o.ascending===false?'desc':'asc');return this;}
+    limit(n){this.max=n;return this;}
+    update(values){this.method='PATCH';this.body=values;return this;}
+    delete(){this.method='DELETE';return this;}
+    maybeSingle(){this.singleMode=true;return this;}
+    single(){this.singleMode=true;return this;}
+    then(resolve,reject){return this.execute().then(resolve,reject);}
+    async execute(){
+      const qs=[];
+      if(this.method==='GET') qs.push('select='+encodeURIComponent(this.cols));
+      qs.push(...this.filters);
+      if(this.orderBy) qs.push(this.orderBy);
+      if(this.max) qs.push('limit='+this.max);
+      const path='/'+this.table+(qs.length?'?'+qs.join('&'):'');
+      const opt={method:this.method};
+      if(this.body) opt.body=JSON.stringify(this.body);
+      if(this.method==='PATCH'||this.method==='DELETE') opt.headers={'Prefer':'return=representation'};
+      const res=await request(path,opt);
+      if(res.error) return res;
+      let data=res.data;
+      if(this.singleMode) data=Array.isArray(data)?(data[0]??null):data;
+      return {data,error:null};
+    }
+  }
+  function from(table){return new Query(table);}
+  function rpc(fn,args){return request('/rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})});}
+  function channel(name){
+    let timer=null;
+    const ch={
+      on(){return ch;},
+      subscribe(cb){
+        if(name.startsWith('lobby-db')){
+          timer=setInterval(()=>{ if(typeof refreshPlayers==='function') refreshPlayers(); if(typeof refreshRoom==='function') refreshRoom(); },1500);
+        }
+        if(name.startsWith('presence')) onlineIds=new Set(players.map(p=>p.id));
+        if(cb) setTimeout(()=>cb('SUBSCRIBED'),0);
+        return ch;
+      },
+      presenceState(){return {};},
+      track(){return Promise.resolve();},
+      unsubscribe(){if(timer)clearInterval(timer);}
+    };
+    return ch;
+  }
+  function removeChannel(ch){if(ch&&ch.unsubscribe)ch.unsubscribe();}
+  return {from,rpc,channel,removeChannel};
+}
+</script>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const DEFAULT_SB_URL = 'https://bgblchabzgziybtfvaev.supabase.co';
+const DEFAULT_SB_KEY = 'sb_publishable_xU415z5ts9BH0unW7siBZg_j9VA0QUo';
+const app = $('app');
+const PLAYER_KEY = 'bm_player_id';
+const NICK_KEY = 'bm_nickname';
+const SB_URL_KEY = 'bm_sb_url';
+const SB_KEY_KEY = 'bm_sb_key';
+
+const getPlayerId = () => {
+  let id = localStorage.getItem(PLAYER_KEY);
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem(PLAYER_KEY, id); }
+  return id;
+};
+const playerId = getPlayerId();
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (v) => new Intl.NumberFormat('ko-KR').format(Number(v) || 0) + '원';
+const makeCode = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+};
+
+const BOARD = [
+  {i:0,n:'출발',s:'출발',t:'start'}, {i:1,n:'타이베이',s:'타이베이',t:'city',p:5,g:1},
+  {i:2,n:'황금열쇠',s:'황금',t:'gold'}, {i:3,n:'베이징',s:'베이징',t:'city',p:8,g:1},
+  {i:4,n:'마닐라',s:'마닐라',t:'city',p:8,g:1}, {i:5,n:'제주도',s:'제주',t:'special',p:20,toll:30},
+  {i:6,n:'싱가포르',s:'싱가포르',t:'city',p:10,g:1}, {i:7,n:'황금열쇠',s:'황금',t:'gold'},
+  {i:8,n:'카이로',s:'카이로',t:'city',p:10,g:1}, {i:9,n:'이스탄불',s:'이스탄불',t:'city',p:12,g:1},
+  {i:10,n:'무인도',s:'무인도',t:'island'}, {i:11,n:'아테네',s:'아테네',t:'city',p:14,g:2},
+  {i:12,n:'황금열쇠',s:'황금',t:'gold'}, {i:13,n:'코펜하겐',s:'코펜하겐',t:'city',p:16,g:2},
+  {i:14,n:'스톡홀름',s:'스톡홀름',t:'city',p:16,g:2}, {i:15,n:'콩코드 여객기',s:'콩코드',t:'special',p:20,toll:30},
+  {i:16,n:'베른',s:'베른',t:'city',p:18,g:2}, {i:17,n:'황금열쇠',s:'황금',t:'gold'},
+  {i:18,n:'베를린',s:'베를린',t:'city',p:18,g:2}, {i:19,n:'오타와',s:'오타와',t:'city',p:20,g:2},
+  {i:20,n:'사회복지기금 접수처',s:'복지 접수',t:'fund_office'}, {i:21,n:'부에노스아이레스',s:'부에노스',t:'city',p:22,g:3},
+  {i:22,n:'황금열쇠',s:'황금',t:'gold'}, {i:23,n:'상파울루',s:'상파울루',t:'city',p:24,g:3},
+  {i:24,n:'시드니',s:'시드니',t:'city',p:24,g:3}, {i:25,n:'부산',s:'부산',t:'special',p:50,toll:60},
+  {i:26,n:'하와이',s:'하와이',t:'city',p:26,g:3}, {i:27,n:'리스본',s:'리스본',t:'city',p:26,g:3},
+  {i:28,n:'퀸 엘리자베스호',s:'퀸호',t:'special',p:30,toll:25}, {i:29,n:'마드리드',s:'마드리드',t:'city',p:28,g:3},
+  {i:30,n:'우주여행',s:'우주여행',t:'space'}, {i:31,n:'도쿄',s:'도쿄',t:'city',p:30,g:4},
+  {i:32,n:'컬럼비아호',s:'컬럼비아',t:'special',p:45,toll:40}, {i:33,n:'파리',s:'파리',t:'city',p:32,g:4},
+  {i:34,n:'로마',s:'로마',t:'city',p:32,g:4}, {i:35,n:'황금열쇠',s:'황금',t:'gold'},
+  {i:36,n:'런던',s:'런던',t:'city',p:35,g:4}, {i:37,n:'뉴욕',s:'뉴욕',t:'city',p:35,g:4},
+  {i:38,n:'사회복지기금',s:'복지기금',t:'fund'}, {i:39,n:'서울',s:'서울',t:'special',p:100,toll:200}
+];
+const COLORS = ['#f87171','#60a5fa','#34d399','#fbbf24'];
+function cellPos(i){
+  if(i<=10) return [11,11-i];
+  if(i<=20) return [21-i,1];
+  if(i<=30) return [1,i-19];
+  return [i-29,11];
+}
+
+let sb = null;
+let currentCode = '';
+let room = null;
+let players = [];
+let onlineIds = new Set();
+let dbChannel = null;
+let presenceChannel = null;
+let busy = false;
+let localMessage = '';
+
+function cleanupChannels(){
+  if(dbChannel){ sb.removeChannel(dbChannel); dbChannel=null; }
+  if(presenceChannel){ sb.removeChannel(presenceChannel); presenceChannel=null; }
+  onlineIds = new Set();
+}
+
+function renderConfig(){
+  app.innerHTML = `<main class="center-screen"><section class="panel narrow">
+    <p class="eyebrow">SUPABASE SETUP</p><h2>연결 설정</h2>
+    <p class="muted">Supabase 프로젝트의 URL과 anon key를 입력하세요. 이 브라우저에만 저장됩니다.</p>
+    <label class="field"><span>Project URL</span><input id="sb-url" placeholder="https://xxxx.supabase.co" value="${esc(localStorage.getItem(SB_URL_KEY)||'')}"></label>
+    <label class="field"><span>Anon key</span><input id="sb-key" type="password" placeholder="eyJhbGciOi..." value="${esc(localStorage.getItem(SB_KEY_KEY)||'')}"></label>
+    <p id="err" class="error"></p>
+    <button class="primary" id="save-config">저장하고 시작</button>
+  </section></main>`;
+  $('save-config').onclick = () => {
+    const u=$('sb-url').value.trim(), k=$('sb-key').value.trim();
+    if(!u||!k) return $('err').textContent='URL과 anon key를 모두 입력해 주세요.';
+    localStorage.setItem(SB_URL_KEY,u); localStorage.setItem(SB_KEY_KEY,k);
+    location.reload();
+  };
+}
+
+function renderHome(){
+  const nick = esc(localStorage.getItem(NICK_KEY)||'');
+  app.innerHTML = `<main class="home">
+    <section class="hero"><div class="logo-mark">BM</div><p class="eyebrow">ONLINE BOARD GAME</p>
+      <h1>블루마블<br>온라인</h1><p class="hero-copy">멀리 있어도 같은 판에서 만나요.<br>방을 만들고 친구를 초대하세요.</p></section>
+    <section class="panel home-panel">
+      <label class="field"><span>닉네임</span><input id="nickname" maxlength="12" placeholder="예: 민수" value="${nick}"></label>
+      <button class="primary" id="create">방 만들기</button>
+      <div class="divider"><span>또는</span></div>
+      <div class="join-row"><input class="code-input" id="code" maxlength="6" placeholder="방 코드 6자리"><button class="secondary" id="join">입장</button></div>
+      <p id="err" class="error"></p><p class="hint">2~4명이 함께 플레이할 수 있습니다.</p>
+    </section></main>`;
+  $('create').onclick = createRoom;
+  $('join').onclick = joinRoom;
+  $('code').onkeydown = e => { if(e.key==='Enter') joinRoom(); };
+  $('code').oninput = e => e.target.value = e.target.value.toUpperCase();
+}
+
+async function createRoom(){
+  const nickname=$('nickname').value.trim();
+  if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
+  localStorage.setItem(NICK_KEY,nickname); busy=true;
+  try{
+    for(let i=0;i<6;i++){
+      const code=makeCode();
+      const {error}=await sb.rpc('create_room',{p_code:code,p_player_id:playerId,p_nickname:nickname});
+      if(!error){ enterRoom(code); return; }
+      if(!error.message.toLowerCase().includes('duplicate')) throw error;
+    }
+    throw new Error('방 코드를 만들지 못했습니다.');
+  }catch(e){ $('err').textContent=e.message||'방을 만들지 못했습니다.'; }
+  finally{ busy=false; }
+}
+
+async function joinRoom(){
+  const nickname=$('nickname').value.trim();
+  const code=$('code').value.trim().toUpperCase();
+  if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
+  if(!/^[A-Z0-9]{6}$/.test(code)) return $('err').textContent='6자리 방 코드를 입력해 주세요.';
+  localStorage.setItem(NICK_KEY,nickname);
+  const {error}=await sb.rpc('join_room',{p_code:code,p_player_id:playerId,p_nickname:nickname});
+  if(error){
+    if(error.message.includes('ROOM_FULL')) $('err').textContent='방이 가득 찼습니다.';
+    else if(error.message.includes('ROOM_NOT_FOUND')) $('err').textContent='방을 찾을 수 없거나 이미 시작된 방입니다.';
+    else $('err').textContent='방에 입장하지 못했습니다.';
+    return;
+  }
+  enterRoom(code);
+}
+
+function enterRoom(code){
+  currentCode=code.toUpperCase();
+  const u=new URL(location.href); u.searchParams.set('room',currentCode);
+  history.pushState({},'',u);
+  loadRoom();
+}
+
+function leaveHome(){
+  cleanupChannels(); room=null; players=[]; currentCode=''; localMessage='';
+  const u=new URL(location.href); u.searchParams.delete('room'); history.pushState({},'',u);
+  renderHome();
+}
+
+async function loadRoom(){
+  if(!currentCode){ renderHome(); return; }
+  app.innerHTML='<main class="center-screen"><div class="spinner"></div></main>';
+  cleanupChannels();
+  const {data:r,error:re}=await sb.from('rooms').select('*').eq('code',currentCode).maybeSingle();
+  if(re||!r){ app.innerHTML=`<main class="center-screen"><section class="panel narrow"><h2>방을 찾을 수 없어요</h2><p class="error">${esc(re?.message||'방이 없거나 삭제되었습니다.')}</p><button class="primary" id="home">홈으로</button></section></main>`; $('home').onclick=leaveHome; return; }
+  room=r;
+  await refreshPlayers(false);
+  subscribeRoom();
+  subscribePresence();
+  renderApp();
+}
+
+async function refreshPlayers(shouldRender=true){
+  if(!room) return;
+  const {data}=await sb.from('players').select('*').eq('room_id',room.id).order('created_at',{ascending:true});
+  players=data||[];
+  if(shouldRender) renderApp();
+}
+
+function subscribeRoom(){
+  if(!room) return;
+  dbChannel=sb.channel('lobby-db:'+room.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'players',filter:`room_id=eq.${room.id}`},()=>refreshPlayers())
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`id=eq.${room.id}`},payload=>{ room=payload.new; renderApp(); })
+    .subscribe();
+}
+
+function subscribePresence(){
+  if(!room) return;
+  presenceChannel=sb.channel('presence:'+room.code,{config:{presence:{key:playerId}}});
+  presenceChannel.on('presence',{event:'sync'},()=>{
+    const state=presenceChannel.presenceState()||{};
+    onlineIds=new Set(Object.values(state).flat().map(x=>x.player_id));
+    renderApp();
+  }).subscribe(async status=>{
+    if(status==='SUBSCRIBED') await presenceChannel.track({player_id:playerId});
+  });
+}
+
+function renderApp(){
+  if(!room){ renderHome(); return; }
+  const me=players.find(p=>p.id===playerId);
+  if(room.status==='playing' && me) renderGame(me);
+  else renderLobby(me);
+}
+
+function renderLobby(me){
+  if(!me){
+    app.innerHTML=`<main class="center-screen"><section class="panel narrow">
+      <p class="eyebrow">ROOM ${esc(room.code)}</p><h2>대기방에 참여하기</h2>
+      <p class="muted">친구가 만든 방입니다. 닉네임을 정해 주세요.</p>
+      <label class="field"><span>닉네임</span><input id="join-nick" maxlength="12" value="${esc(localStorage.getItem(NICK_KEY)||'')}"></label>
+      <p id="err" class="error"></p><button class="primary" id="join-room">참여하기</button>
+      <button class="ghost" id="home">홈으로</button></section></main>`;
+    $('join-room').onclick=async()=>{
+      const nickname=$('join-nick').value.trim();
+      if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
+      const {error}=await sb.rpc('join_room',{p_code:room.code,p_player_id:playerId,p_nickname:nickname});
+      if(error){ $('err').textContent=error.message.includes('ROOM_FULL')?'방이 가득 찼습니다.':'참여하지 못했습니다.'; return; }
+      localStorage.setItem(NICK_KEY,nickname); await refreshPlayers();
+    };
+    $('home').onclick=leaveHome; return;
+  }
+  const allReady=players.length>=2 && players.every(p=>p.is_ready);
+  const cards=players.map((p,idx)=>`<article class="player-card ${p.is_ready?'ready':''}">
+    <div class="avatar">${esc(p.nickname.slice(0,1).toUpperCase())}</div>
+    <div class="player-info"><div class="name-row"><strong>${esc(p.nickname)}</strong>${p.is_host?'<span class="badge">방장</span>':''}</div>
+    <span class="status ${onlineIds.has(p.id)?'online':''}">${onlineIds.has(p.id)?'접속 중':'오프라인'}</span></div>
+    <div class="seat">${idx+1}</div><span class="ready-tag ${p.is_ready?'on':''}">${p.is_ready?'준비 완료':'대기'}</span></article>`).join('');
+  const empties=Array.from({length:Math.max(0,(room.max_players||4)-players.length)},()=>`<article class="player-card empty"><div class="avatar">+</div><div class="player-info"><strong>빈 자리</strong><span class="status">친구를 기다리는 중</span></div></article>`).join('');
+  app.innerHTML=`<main class="lobby">
+    <header class="lobby-head"><button class="ghost small" id="leave">← 나가기</button><div><p class="eyebrow">WAITING ROOM</p><h1>대기방</h1></div><button class="secondary small" id="copy">초대 링크</button></header>
+    <section class="room-code-card"><span>방 코드</span><strong>${esc(room.code)}</strong><p>친구에게 코드를 알려주거나 초대 링크를 보내세요.</p></section>
+    <section class="player-grid">${cards}${empties}</section>
+    <p id="err" class="error center"></p>
+    <footer class="lobby-actions"><button class="ready-button ${me.is_ready?'cancel':''}" id="ready">${me.is_ready?'준비 취소':'준비하기'}</button>
+    ${me.is_host?`<button class="primary start" id="start" ${(!allReady||busy)?'disabled':''}>게임 시작</button>`:''}</footer></main>`;
+  $('leave').onclick=leaveRoom;
+  $('copy').onclick=async()=>{ const url=`${location.origin}${location.pathname}?room=${room.code}`; await navigator.clipboard.writeText(url); $('copy').textContent='복사됨!'; setTimeout(()=>{const b=$('copy'); if(b)b.textContent='초대 링크';},1600); };
+  $('ready').onclick=async()=>{ busy=true; await sb.from('players').update({is_ready:!me.is_ready}).eq('id',me.id); busy=false; };
+  if($('start')) $('start').onclick=async()=>{
+    busy=true; $('err').textContent='';
+    const {error}=await sb.rpc('start_game',{p_room_id:room.id,p_player_id:playerId});
+    busy=false;
+    if(error){ $('err').textContent=error.message.includes('NOT_ALL_READY')?'모든 참가자가 준비해야 합니다.':'게임을 시작하지 못했습니다.'; }
+  };
+}
+
+function renderGame(me){
+  const current=players.find(p=>p.id===room.current_turn);
+  const isMyTurn=room.current_turn===playerId;
+  const dice=(room.dice_1&&room.dice_2)?room.dice_1+room.dice_2:null;
+  const cells=BOARD.map(sp=>{
+    const [row,col]=cellPos(sp.i);
+    const here=players.filter(p=>p.position===sp.i);
+    const corner=[0,10,20,30].includes(sp.i);
+    const tokens=here.map(p=>{
+      const c=COLORS[(p.turn_order||1)-1]||COLORS[0];
+      return `<span class="token ${p.id===room.current_turn?'active':''}" style="background:${c}" title="${esc(p.nickname)}">${esc(p.nickname.slice(0,1))}</span>`;
+    }).join('');
+    return `<div class="space ${sp.t} ${sp.g?'group-'+sp.g:''} ${corner?'corner':''}" style="grid-row:${row};grid-column:${col}">
+      <span class="space-name">${esc(sp.s)}</span>${sp.p!=null?`<span class="space-price">${sp.p}만</span>`:''}<div class="tokens">${tokens}</div></div>`;
+  }).join('');
+  const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
+    <span class="player-dot" style="background:${COLORS[(p.turn_order||1)-1]||COLORS[0]}">${esc(p.nickname.slice(0,1))}</span>
+    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}</strong><span>${money(p.cash)} · ${esc(BOARD[p.position]?.n||'출발')}</span></div>
+    ${p.id===room.current_turn?'<span class="turn-badge">턴</span>':''}</article>`).join('');
+  app.innerHTML=`<main class="game-page">
+    <header class="game-head"><div><p class="eyebrow">ROOM ${esc(room.code)}</p><h1>블루마블 온라인</h1></div>
+      <div class="turn-pill"><span>현재 차례</span><strong>${esc(current?.nickname||'없음')}</strong></div>
+      <button class="ghost small" id="leave-game">나가기</button></header>
+    <div class="game-layout"><section class="board-wrap"><div class="board">${cells}
+      <div class="board-center" style="grid-row:2/11;grid-column:2/11"><p class="board-title">BLUE MARBLE</p>
+        <div class="dice-display"><div>${room.dice_1||'·'}</div><div>${room.dice_2||'·'}</div></div>
+        ${dice?`<p class="dice-sum">합계 ${dice}</p>`:''}<p class="board-event">${esc(room.last_event||'주사위를 굴려 게임을 시작하세요.')}</p></div></div></section>
+      <aside class="game-side"><section class="panel turn-card">
+        ${isMyTurn?'<p class="my-turn">내 차례입니다</p>':`<p class="muted">${esc(current?.nickname||'플레이어')}님의 차례</p>`}
+        <button class="primary" id="roll" ${(!isMyTurn||busy)?'disabled':''}>${busy?'이동 중...':'주사위 굴리기'}</button>
+        ${localMessage?`<p class="move-message">${esc(localMessage)}</p>`:''}<p id="err" class="error"></p>
+        <p class="hint">더블이 나오면 한 번 더 굴립니다.</p></section>
+        <section class="player-list">${list}</section></aside></div></main>`;
+  $('leave-game').onclick=leaveRoom;
+  $('roll').onclick=rollDice;
+}
+
+async function rollDice(){
+  if(busy) return; busy=true; localMessage='';
+  const {data,error}=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:playerId});
+  busy=false;
+  if(error){
+    const el=$('err'); if(el) el.textContent=error.message.includes('NOT_YOUR_TURN')?'아직 내 차례가 아닙니다.':'주사위를 굴리지 못했습니다.';
+    return;
+  }
+  if(data){
+    const landed=BOARD[data.position];
+    localMessage=`${data.dice1} + ${data.dice2} = ${data.sum}. ${landed?.n||''} 칸으로 이동`+
+      (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
+      (data.jail_escaped?' · 무인도 탈출!':'');
+  }
+  await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+  renderApp();
+}
+
+async function refreshRoom(render=true){
+  if(!room) return;
+  const {data}=await sb.from('rooms').select('*').eq('id',room.id).maybeSingle();
+  if(data) room=data;
+  if(render) renderApp();
+}
+
+async function leaveRoom(){
+  if(!confirm('나가시겠어요? 방장이 나가면 방이 삭제됩니다.')) return;
+  const me=players.find(p=>p.id===playerId);
+  if(me?.is_host) await sb.from('rooms').delete().eq('id',room.id);
+  else if(me) await sb.from('players').delete().eq('id',me.id);
+  leaveHome();
+}
+
+async function init(){
+  sb=createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+  try{
+    const {error}=await sb.from('rooms').select('code').limit(1);
+    if(error && (error.message.includes('does not exist') || error.code==='42P01')){
+      app.innerHTML=`<main class="center-screen"><section class="panel narrow">
+        <h2>데이터베이스 설정이 필요합니다</h2>
+        <p class="muted">Supabase SQL Editor에서 <b>schema.sql</b>을 실행한 뒤 <b>game.sql</b>을 실행해 주세요.</p>
+        <p class="error">${esc(error.message)}</p>
+        <button class="primary" onclick="location.reload()">다시 확인</button>
+      </section></main>`;
+      return;
+    }
+  }catch(e){}
+  currentCode=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
+  if(currentCode) loadRoom(); else renderHome();
+}
+window.__bmBooted = true;
+init();
+</script>
+</body>
+</html>
