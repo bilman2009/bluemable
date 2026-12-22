@@ -363,6 +363,16 @@ body::after{opacity:.13}
 .die-face.top{transform:rotateX(90deg) translateZ(27px)}
 .die-face.bottom{transform:rotateX(-90deg) translateZ(27px)}
 @media(max-width:560px){.die3d{width:46px;height:46px}.die-face{font-size:1.1rem;border-radius:9px}.die-face.front{transform:translateZ(23px)}.die-face.back{transform:rotateY(180deg) translateZ(23px)}.die-face.right{transform:rotateY(90deg) translateZ(23px)}.die-face.left{transform:rotateY(-90deg) translateZ(23px)}.die-face.top{transform:rotateX(90deg) translateZ(23px)}.die-face.bottom{transform:rotateX(-90deg) translateZ(23px)}.dice3d-stage{height:72px;gap:.9rem}}
+
+.die3d.landed{animation:none!important;transition:transform .4s cubic-bezier(.2,.8,.3,1.1)}
+.die-face{inset:-1px;border:0!important;box-shadow:inset 0 0 0 2px #fbf4e4,inset 0 0 12px rgba(80,60,30,.08)}
+.space{font-size:clamp(8.5px,1vw,13px)!important;padding:1px!important}
+.space-name{line-height:1.1!important;letter-spacing:-.03em!important}
+.space-price{font-size:.78em!important}
+.space.gold .space-name{font-size:.88em!important}
+.space.corner .space-name{font-size:1.08em!important}
+.tokens{bottom:-1px!important}
+@media(max-width:700px){.board-panel{overflow-x:auto}.board{min-width:680px}.space{font-size:9px!important}}
 </style>
 </head>
 <body>
@@ -522,6 +532,10 @@ let rolling = false;
 let lastLanded = null;
 let aiTimer = null;
 let aiTurnId = null;
+let animPositions = {};
+let animating = false;
+const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
+const displayPos = (p) => animPositions[p.id] ?? p.position;
 
 function cleanupChannels(){
   if(dbChannel){ sb.removeChannel(dbChannel); dbChannel=null; }
@@ -748,7 +762,7 @@ function renderGame(me){
 
   const cells=BOARD.map(sp=>{
     const [row,col]=cellPos(sp.i);
-    const here=players.filter(p=>p.position===sp.i);
+    const here=players.filter(p=>displayPos(p)===sp.i);
     const corner=[0,10,20,30].includes(sp.i);
     const isHere=room.current_turn && here.some(p=>p.id===room.current_turn);
     const tokens=here.map(p=>{
@@ -761,7 +775,7 @@ function renderGame(me){
 
   const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
     <span class="player-dot" style="background:${playerColor(p)}">${esc(p.nickname.slice(0,1))}</span>
-    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}${p.is_ai?' <span class="ai-mini">AI</span>':''}</strong><span>${money(p.cash)} · ${esc(BOARD[p.position]?.n||'출발')}</span></div>
+    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}${p.is_ai?' <span class="ai-mini">AI</span>':''}</strong><span>${money(p.cash)} · ${esc(BOARD[displayPos(p)]?.n||'출발')}</span></div>
     ${p.id===room.current_turn?'<span class="turn-badge">TURN</span>':''}</article>`).join('');
 
   app.innerHTML=`<main class="game-page">
@@ -801,39 +815,54 @@ function renderGame(me){
   scheduleAI(me);
 }
 
+function moveSteps(from,to){
+  const steps=[]; let p=from, guard=0;
+  while(p!==to && guard<40){ p=(p+1)%40; steps.push(p); guard++; }
+  return steps;
+}
+
+async function animateMove(id,from,to){
+  animating=true;
+  const steps=moveSteps(from,to);
+  for(const pos of steps){
+    animPositions[id]=pos;
+    renderApp();
+    await sleep(165);
+  }
+  delete animPositions[id];
+  animating=false;
+  renderApp();
+}
+
 async function rollDice(){
-  if(busy) return;
+  if(busy||animating) return;
+  const mover=players.find(p=>p.id===playerId);
+  const fromPos=mover?.position??0;
   busy=true; rolling=true; localMessage=''; lastLanded=null;
   renderApp();
   const started=Date.now();
   const {data,error}=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:playerId});
   const wait=Math.max(0,900-(Date.now()-started));
   if(wait) await new Promise(r=>setTimeout(r,wait));
-  rolling=false; busy=false;
+  rolling=false;
   if(error){
+    busy=false;
     const el=$('err'); if(el) el.textContent=error.message.includes('NOT_YOUR_TURN')?'아직 내 차례가 아닙니다.':'주사위를 굴리지 못했습니다.';
     renderApp(); return;
   }
   if(data){
     const landed=BOARD[data.position];
-    lastLanded=data.position;
     localMessage=`${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
       (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
       (data.jail_escaped?' · 무인도 탈출!':'');
+    await refreshRoom(false);
+    renderApp();
+    await animateMove(playerId,fromPos,data.position);
+    lastLanded=data.position;
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+  busy=false;
   renderApp();
-}
-
-function scheduleAI(me){
-  if(!room||room.status!=='playing'||!me?.is_host){ aiTurnId=null; if(aiTimer){clearTimeout(aiTimer);aiTimer=null;} return; }
-  const current=players.find(p=>p.id===room.current_turn);
-  if(!current?.is_ai){ aiTurnId=null; if(aiTimer){clearTimeout(aiTimer);aiTimer=null;} return; }
-  if(aiTurnId===current.id && aiTimer) return;
-  if(aiTimer) clearTimeout(aiTimer);
-  aiTurnId=current.id;
-  const delay=current.ai_level==='easy'?1500:current.ai_level==='hard'?550:950;
-  aiTimer=setTimeout(()=>{ aiTimer=null; aiTurnId=null; runAITurn(current.id); },delay);
 }
 
 async function runAITurn(aiId){
@@ -848,10 +877,13 @@ async function runAITurn(aiId){
   }
   if(data){
     const landed=BOARD[data.position];
-    lastLanded=data.position;
     localMessage=`${ai.nickname}: ${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
       (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
       (data.jail_escaped?' · 무인도 탈출!':'');
+    await refreshRoom(false);
+    renderApp();
+    await animateMove(aiId,ai.position,data.position);
+    lastLanded=data.position;
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
   renderApp();
