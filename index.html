@@ -480,6 +480,19 @@ body::after{opacity:.13}
 .rank-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#172033}
 .rank-row strong{flex:1;font-size:.86rem;color:#e8eef7}
 .rank-cash{font-size:.78rem;color:#e5c06a;font-weight:800}
+
+/* ===== 구매창 깜빡임 방지 + 한 화면 보드 ===== */
+.buy-card{animation:buyPop .3s cubic-bezier(.2,.9,.3,1.15) 1}
+.game-layout{width:min(100%,calc(100vh - 120px + 322px));max-width:calc(100vh - 120px + 322px);margin:0 auto}
+.board-panel{display:flex;align-items:center;justify-content:center}
+.board{width:min(100%,calc(100vh - 175px))!important;max-width:calc(100vh - 175px);margin:0 auto;flex:none}
+.space{font-size:clamp(11px,1.5vw,20px)!important;padding:2px 1px!important}
+.space-name{font-size:.98em!important;line-height:1.04!important;letter-spacing:-.055em!important}
+.space-price{font-size:.62em!important}
+.tokens{bottom:0!important}
+@media(max-width:980px){.game-layout{width:100%;max-width:none}.board{width:100%!important;max-width:none}}
+@media(max-height:820px) and (min-width:981px){.board{width:calc(100vh - 145px)!important;max-width:calc(100vh - 145px)}.space{font-size:15px!important}}
+@media(max-height:700px) and (min-width:981px){.board{width:calc(100vh - 125px)!important;max-width:calc(100vh - 125px)}.space{font-size:13px!important}.game-topbar{padding-top:.45rem;padding-bottom:.45rem}}
 </style>
 </head>
 <body>
@@ -646,6 +659,7 @@ let animating = false;
 let rollStopTimer = null;
 let buyModal = null;
 let cityOwners = {};
+let remoteRollTimer = null;
 const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
 const displayPos = (p) => animPositions[p.id] ?? p.position;
 const ownerKey = () => 'bm_owners_'+(room?.code||'');
@@ -827,7 +841,7 @@ async function refreshPlayers(shouldRender=true){
   const {data}=await sb.from('players').select('*').eq('room_id',room.id).order('created_at',{ascending:true});
   players=data||[];
   await checkGameOver();
-  if(shouldRender) renderApp();
+  if(shouldRender && buyModal===null) renderApp();
 }
 
 async function checkGameOver(){
@@ -1103,13 +1117,17 @@ function renderFinished(){
 async function runAITurn(aiId){
   const ai=players.find(p=>p.id===aiId);
   if(!ai) return;
+  if(animating){ aiTimer=setTimeout(()=>scheduleAI(players.find(p=>p.is_host)),350); return; }
+  busy=true; rolling=true;
   localMessage=ai.nickname+'가 주사위를 굴립니다...';
   renderApp();
-  if(animating){ aiTimer=setTimeout(()=>scheduleAI(players.find(p=>p.is_host)),350); return; }
+  await sleep(700);
   const res=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:aiId});
   const raw=Array.isArray(res.data)?res.data[0]:res.data;
   const result=raw&&typeof raw==='object'?raw:null;
+  rolling=false;
   if(res.error){
+    busy=false;
     localMessage='AI가 움직이지 못했어요: '+res.error.message;
     renderApp(); return;
   }
@@ -1127,6 +1145,7 @@ async function runAITurn(aiId){
     lastLanded=target;
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+  busy=false;
   renderApp();
 }
 
@@ -1149,8 +1168,21 @@ async function skipTurn(){
 async function refreshRoom(render=true){
   if(!room) return;
   const {data}=await sb.from('rooms').select('*').eq('id',room.id).maybeSingle();
-  if(data) room=data;
-  if(render) renderApp();
+  if(data){
+    const oldD1=room.dice_1,oldD2=room.dice_2,oldTurn=room.current_turn;
+    const diceChanged=(data.dice_1!=null&&data.dice_2!=null)&&(data.dice_1!==oldD1||data.dice_2!==oldD2);
+    const roller=players.find(p=>p.id===oldTurn);
+    room=data;
+    if(diceChanged&&!rolling&&!busy&&!animating){
+      rolling=true;
+      localMessage=roller?`${roller.nickname}님이 주사위를 굴렸습니다.`:'주사위를 굴렸습니다.';
+      if(remoteRollTimer) clearTimeout(remoteRollTimer);
+      if(render) renderApp();
+      remoteRollTimer=setTimeout(()=>{ rolling=false; remoteRollTimer=null; renderApp(); },850);
+      return;
+    }
+  }
+  if(render && buyModal===null) renderApp();
 }
 
 async function leaveRoom(){
