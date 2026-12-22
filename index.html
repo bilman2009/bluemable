@@ -167,6 +167,105 @@ body::after{content:'';position:fixed;inset:0;z-index:-2;opacity:.35;background-
 .remove-ai{position:absolute;top:.45rem;right:.45rem;width:24px;height:24px;border-radius:50%;border:0;background:#fff0f0;color:#e57a7a;font-weight:900;line-height:1;font-size:.9rem}
 .remove-ai:hover{background:#ffe0e0;transform:scale(1.08)}
 .ai-mini{display:inline-block;background:#dcecff;color:#3f7fce;font-size:.5rem;padding:.08rem .28rem;border-radius:999px;vertical-align:middle;letter-spacing:.04em}
+
+/* 가독성 업그레이드 */
+.space{font-size:clamp(7px,.84vw,11.5px);padding:1px;gap:0}
+.space-name{line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.space-price{font-size:.8em;margin-top:0}
+.space.gold .space-name{font-size:.92em}
+.space.corner .space-name{font-size:1.12em}
+.tokens{bottom:0}
+.hero-copy{font-size:1.06rem}
+.eyebrow{font-size:.8rem}
+.field span{font-size:.92rem}
+.field input,.code-input{font-size:1.03rem}
+.hint{font-size:.84rem}
+.room-code-card p{font-size:.88rem}
+.player-info .name-row strong{font-size:1rem}
+.status{font-size:.8rem}
+.ready-tag{font-size:.72rem}
+.badge{font-size:.66rem}
+.brand p{font-size:.64rem}
+.brand strong{font-size:.92rem}
+.round-box span{font-size:.64rem}
+.round-box strong{font-size:1.12rem}
+.turn-status small{font-size:.64rem}
+.turn-status strong{font-size:.95rem}
+.icon-btn{font-size:.86rem}
+.turn-head small{font-size:.66rem}
+.turn-head h2{font-size:1.18rem}
+.turn-desc{font-size:.86rem}
+.players-panel-title{font-size:.68rem}
+.game-player strong{font-size:.92rem}
+.game-player span{font-size:.77rem}
+.board-title{letter-spacing:.16em}
+.board-sub{font-size:clamp(.58rem,.8vw,.76rem)}
+.dice-sum{font-size:.88rem}
+.board-event{font-size:clamp(.68rem,1.1vw,.9rem)}
+.toast{font-size:.9rem}
+
+.color-panel{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.9rem;padding:.9rem 1rem;border-radius:22px;background:rgba(255,255,255,.9);border:2px solid #fff;box-shadow:var(--shadow-sm)}
+.color-panel div:first-child{min-width:0}.color-panel strong{display:block;color:#4f6f9f;font-size:.9rem}.color-panel span{display:block;color:#9aa5b8;font-size:.72rem;margin-top:.15rem;font-weight:600}
+.swatches{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
+.swatch{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(105,80,140,.2);outline:2px solid transparent;transition:.15s}
+.swatch:hover:not(:disabled){transform:scale(1.15)}
+.swatch.selected{outline:3px solid #ffd166;transform:scale(1.1)}
+.swatch:disabled{opacity:.3;cursor:not-allowed}
+.skip-btn{width:100%;margin-top:.5rem;padding:.85rem;border-radius:16px}
+
+/* ===== 단색 테마 ===== */
+body{background:#f6faff}
+body::before{background:#f6faff}
+body::after{opacity:.28}
+.logo-mark{background:#7fb7ff;box-shadow:0 14px 30px rgba(91,159,245,.25)}
+.hero h1{color:#35415f}
+.panel,.home-panel{background:#ffffff}
+.field input,.code-input{background:#f9fbff;border-color:#e1ebfa}
+.field input:focus,.code-input:focus{background:#ffffff;border-color:#7fb7ff}
+.primary{background:#5b9ff5;box-shadow:0 8px 20px rgba(91,159,245,.28)}
+.secondary{background:#ffffff;border-color:#e1ebfa;color:#4f78b1}
+.divider::before,.divider::after{background:#eaf1fb}
+.room-code-card{background:#eef7ff;border-color:#dcecff}
+.room-code-card strong{color:#3f7fce}
+.player-card{background:#ffffff}
+.player-card.ready{background:#f1fffa;border-color:#c9f0e2}
+.player-card.empty{background:#fbfdff}
+.avatar{background:#dcecff;color:#3a6ea8}
+.badge{background:#ffd166;color:#7a5b10}
+.badge.ai{background:#dcecff;color:#3f7fce}
+.ready-button{background:#ffffff}
+.ready-button.cancel{background:#fff8e8;border-color:#ffe4a0;color:#b07a21}
+.ai-panel{background:#eef7ff}
+.color-panel{background:#ffffff}
+.game-topbar{background:#ffffff}
+.brand-mark{background:#7fb7ff}
+.turn-status{background:#fff8e4;border-color:#ffe9ad}
+.turn-status .dot{background:#f5b83d}
+.board-panel{background:#dcecff}
+.board{background:#ffffff}
+.space{background:#ffffff;border-color:#eef3fb}
+.space.group-1{background:#f5faff;border-top-color:#7fb7ff}
+.space.group-2{background:#fffdf5;border-top-color:#ffcf5c}
+.space.group-3{background:#f4fffb;border-top-color:#72d6bd}
+.space.group-4{background:#fff9f3;border-top-color:#ffb36b}
+.space.gold{background:#fff5cc;border-top-color:#f5b83d;color:#9d6c08}
+.space.island,.space.space{background:#e8faf5;border-top-color:#5fd2b1}
+.space.fund_office,.space.fund{background:#f1eaff;border-top-color:#a99bff}
+.space.start{background:#ffe9dc;border-top-color:#ffb08a}
+.space.here{box-shadow:0 0 0 2.5px #ffd166}
+.space.landed{animation:landPulse 1.05s ease 2}
+.board-center{background:#fffdf8;border-color:#f6efe2}
+.board-title{color:#b8cbe5}
+.dice-display div{background:#fff7e3;box-shadow:0 6px 14px rgba(146,126,194,.16),0 0 0 2px #f4edff}
+.turn-panel{background:#ffffff}
+.turn-panel.my-turn-panel{background:#fff8e8;border-color:#ffe4a0}
+.turn-avatar{background:#ffd166;color:#5b4512}
+.roll-btn{background:#5b9ff5;box-shadow:0 8px 20px rgba(91,159,245,.3)}
+.players-panel{background:#ffffff}
+.game-player{background:#f7faff}
+.game-player.current{background:#fff8e8;border-color:#ffe0a3}
+.toast{background:#eefcf7}
+.spinner{border-color:#eaf1fb;border-top-color:#5b9ff5}
 </style>
 </head>
 <body>
@@ -268,26 +367,26 @@ const makeCode = () => {
 };
 
 const BOARD = [
-  {i:0,n:'출발',s:'출발',t:'start'}, {i:1,n:'타이베이',s:'타이베이',t:'city',p:5,g:1},
-  {i:2,n:'황금열쇠',s:'황금',t:'gold'}, {i:3,n:'베이징',s:'베이징',t:'city',p:8,g:1},
-  {i:4,n:'마닐라',s:'마닐라',t:'city',p:8,g:1}, {i:5,n:'제주도',s:'제주',t:'special',p:20,toll:30},
-  {i:6,n:'싱가포르',s:'싱가포르',t:'city',p:10,g:1}, {i:7,n:'황금열쇠',s:'황금',t:'gold'},
-  {i:8,n:'카이로',s:'카이로',t:'city',p:10,g:1}, {i:9,n:'이스탄불',s:'이스탄불',t:'city',p:12,g:1},
-  {i:10,n:'무인도',s:'무인도',t:'island'}, {i:11,n:'아테네',s:'아테네',t:'city',p:14,g:2},
-  {i:12,n:'황금열쇠',s:'황금',t:'gold'}, {i:13,n:'코펜하겐',s:'코펜하겐',t:'city',p:16,g:2},
-  {i:14,n:'스톡홀름',s:'스톡홀름',t:'city',p:16,g:2}, {i:15,n:'콩코드 여객기',s:'콩코드',t:'special',p:20,toll:30},
-  {i:16,n:'베른',s:'베른',t:'city',p:18,g:2}, {i:17,n:'황금열쇠',s:'황금',t:'gold'},
-  {i:18,n:'베를린',s:'베를린',t:'city',p:18,g:2}, {i:19,n:'오타와',s:'오타와',t:'city',p:20,g:2},
-  {i:20,n:'사회복지기금 접수처',s:'복지 접수',t:'fund_office'}, {i:21,n:'부에노스아이레스',s:'부에노스',t:'city',p:22,g:3},
-  {i:22,n:'황금열쇠',s:'황금',t:'gold'}, {i:23,n:'상파울루',s:'상파울루',t:'city',p:24,g:3},
-  {i:24,n:'시드니',s:'시드니',t:'city',p:24,g:3}, {i:25,n:'부산',s:'부산',t:'special',p:50,toll:60},
-  {i:26,n:'하와이',s:'하와이',t:'city',p:26,g:3}, {i:27,n:'리스본',s:'리스본',t:'city',p:26,g:3},
-  {i:28,n:'퀸 엘리자베스호',s:'퀸호',t:'special',p:30,toll:25}, {i:29,n:'마드리드',s:'마드리드',t:'city',p:28,g:3},
-  {i:30,n:'우주여행',s:'우주여행',t:'space'}, {i:31,n:'도쿄',s:'도쿄',t:'city',p:30,g:4},
-  {i:32,n:'컬럼비아호',s:'컬럼비아',t:'special',p:45,toll:40}, {i:33,n:'파리',s:'파리',t:'city',p:32,g:4},
-  {i:34,n:'로마',s:'로마',t:'city',p:32,g:4}, {i:35,n:'황금열쇠',s:'황금',t:'gold'},
-  {i:36,n:'런던',s:'런던',t:'city',p:35,g:4}, {i:37,n:'뉴욕',s:'뉴욕',t:'city',p:35,g:4},
-  {i:38,n:'사회복지기금',s:'복지기금',t:'fund'}, {i:39,n:'서울',s:'서울',t:'special',p:100,toll:200}
+  {i:0,n:'출발',s:'🏁 출발',t:'start'}, {i:1,n:'타이베이',s:'🏙️ 타이베이',t:'city',p:5,g:1},
+  {i:2,n:'황금 열쇠',s:'🔑 황금 열쇠',t:'gold'}, {i:3,n:'베이징',s:'🏯 베이징',t:'city',p:8,g:1},
+  {i:4,n:'마닐라',s:'🏝️ 마닐라',t:'city',p:8,g:1}, {i:5,n:'제주도',s:'🍊 제주',t:'special',p:20,toll:30},
+  {i:6,n:'싱가포르',s:'🦁 싱가포르',t:'city',p:10,g:1}, {i:7,n:'황금 열쇠',s:'🔑 황금 열쇠',t:'gold'},
+  {i:8,n:'카이로',s:'🐫 카이로',t:'city',p:10,g:1}, {i:9,n:'이스탄불',s:'🕌 이스탄불',t:'city',p:12,g:1},
+  {i:10,n:'무인도',s:'🏝️ 무인도',t:'island'}, {i:11,n:'아테네',s:'🏛️ 아테네',t:'city',p:14,g:2},
+  {i:12,n:'황금 열쇠',s:'🔑 황금 열쇠',t:'gold'}, {i:13,n:'코펜하겐',s:'🧜 코펜하겐',t:'city',p:16,g:2},
+  {i:14,n:'스톡홀름',s:'⛵ 스톡홀름',t:'city',p:16,g:2}, {i:15,n:'콩코드 여객기',s:'✈️ 콩코드',t:'special',p:20,toll:30},
+  {i:16,n:'베른',s:'🏔️ 베른',t:'city',p:18,g:2}, {i:17,n:'황금 열쇠',s:'🔑 황금 열쇠',t:'gold'},
+  {i:18,n:'베를린',s:'🚪 베를린',t:'city',p:18,g:2}, {i:19,n:'오타와',s:'🍁 오타와',t:'city',p:20,g:2},
+  {i:20,n:'사회복지기금 접수처',s:'🏦 복지 접수',t:'fund_office'}, {i:21,n:'부에노스아이레스',s:'💃 부에노스',t:'city',p:22,g:3},
+  {i:22,n:'황금 열쇠',s:'🔑 황금 열쇠',t:'gold'}, {i:23,n:'상파울루',s:'🌴 상파울루',t:'city',p:24,g:3},
+  {i:24,n:'시드니',s:'🌉 시드니',t:'city',p:24,g:3}, {i:25,n:'부산',s:'🌊 부산',t:'special',p:50,toll:60},
+  {i:26,n:'하와이',s:'🌺 하와이',t:'city',p:26,g:3}, {i:27,n:'리스본',s:'🚋 리스본',t:'city',p:26,g:3},
+  {i:28,n:'퀸 엘리자베스호',s:'🚢 퀸호',t:'special',p:30,toll:25}, {i:29,n:'마드리드',s:'💃 마드리드',t:'city',p:28,g:3},
+  {i:30,n:'우주여행',s:'🪐 우주여행',t:'space'}, {i:31,n:'도쿄',s:'🗼 도쿄',t:'city',p:30,g:4},
+  {i:32,n:'컬럼비아호',s:'🚀 컬럼비아',t:'special',p:45,toll:40}, {i:33,n:'파리',s:'🗼 파리',t:'city',p:32,g:4},
+  {i:34,n:'로마',s:'🏛️ 로마',t:'city',p:32,g:4}, {i:35,n:'황금 열쇠',s:'🔑 황금 열쇠',t:'gold'},
+  {i:36,n:'런던',s:'🎡 런던',t:'city',p:35,g:4}, {i:37,n:'뉴욕',s:'🗽 뉴욕',t:'city',p:35,g:4},
+  {i:38,n:'사회복지기금',s:'💝 복지기금',t:'fund'}, {i:39,n:'서울',s:'🏯 서울',t:'special',p:100,toll:200}
 ];
 const COLORS = ['#7fb7ff','#9fc9ff','#83dcc2','#ffd57e'];
 function cellPos(i){
@@ -461,7 +560,7 @@ function renderLobby(me){
     };
     $('home').onclick=leaveHome; return;
   }
-  const allReady=players.length>=2 && players.every(p=>p.is_ready);
+  const canStart=players.length>=2;
   const cards=players.map((p,idx)=>`<article class="player-card ${p.is_ready?'ready':''}">
     <div class="avatar">${esc(p.nickname.slice(0,1).toUpperCase())}</div>
     <div class="player-info"><div class="name-row"><strong>${esc(p.nickname)}</strong>${p.is_host?'<span class="badge">방장</span>':''}${p.is_ai?`<span class="badge ai">AI ${p.ai_level==='easy'?'하':p.ai_level==='hard'?'상':'중'}</span>`:''}</div>
@@ -473,8 +572,11 @@ function renderLobby(me){
     <section class="room-code-card"><span>방 코드</span><strong>${esc(room.code)}</strong><p>친구에게 코드를 알려주거나 초대 링크를 보내세요.</p></section>
     <section class="player-grid">${cards}${empties}</section>${me.is_host?`<section class="ai-panel"><div><strong>AI 플레이어</strong><span>빈자리를 AI로 채워요</span></div><select id="ai-level"><option value="easy">난이도 하</option><option value="medium" selected>난이도 중</option><option value="hard">난이도 상</option></select><button class="secondary small" id="add-ai" ${players.length>=4?'disabled':''}>AI 추가</button></section>`:''}
     <p id="err" class="error center"></p>
+    <section class="color-panel"><div><strong>내 말 색상</strong><span>대기방에서 원하는 색을 골라요</span></div>
+      <div class="swatches">${PALETTE.map(c=>{const used=players.some(p=>p.id!==playerId&&p.color===c);return `<button class="swatch ${me.color===c?'selected':''}" data-color="${c}" style="background:${c}" ${used?'disabled title="이미 선택된 색"':''}></button>`;}).join('')}</div>
+    </section>
     <footer class="lobby-actions"><button class="ready-button ${me.is_ready?'cancel':''}" id="ready">${me.is_ready?'준비 취소':'준비하기'}</button>
-    ${me.is_host?`<button class="primary start" id="start" ${(!allReady||busy)?'disabled':''}>게임 시작</button>`:''}</footer></main>`;
+    ${me.is_host?`<button class="primary start" id="start" ${(busy)?'disabled':''}>게임 시작</button>`:''}</footer></main>`;
   $('leave').onclick=leaveRoom;
   $('copy').onclick=async()=>{ const url=`${location.origin}${location.pathname}?room=${room.code}`; await navigator.clipboard.writeText(url); $('copy').textContent='복사됨!'; setTimeout(()=>{const b=$('copy'); if(b)b.textContent='초대 링크';},1600); };
   $('ready').onclick=async()=>{ busy=true; await sb.from('players').update({is_ready:!me.is_ready}).eq('id',me.id); busy=false; };
@@ -491,6 +593,14 @@ function renderLobby(me){
       await refreshPlayers();
     };
   });
+  document.querySelectorAll('[data-color]').forEach(btn=>{
+    btn.onclick=async()=>{
+      const color=btn.dataset.color;
+      const {error}=await sb.from('players').update({color}).eq('id',playerId);
+      if(error) $('err').textContent='이미 다른 플레이어가 선택한 색입니다.';
+      await refreshPlayers();
+    };
+  });
   if($('start')) $('start').onclick=async()=>{
     busy=true; $('err').textContent='';
     const {error}=await sb.rpc('start_game',{p_room_id:room.id,p_player_id:playerId});
@@ -503,8 +613,8 @@ function renderGame(me){
   const current=players.find(p=>p.id===room.current_turn);
   const isMyTurn=room.current_turn===playerId;
   const dice=(room.dice_1&&room.dice_2)?room.dice_1+room.dice_2:null;
-  const myColor=COLORS[(me.turn_order||1)-1]||COLORS[0];
-  const currentColor=COLORS[(current?.turn_order||1)-1]||COLORS[0];
+  const myColor=playerColor(me);
+  const currentColor=playerColor(current);
 
   const cells=BOARD.map(sp=>{
     const [row,col]=cellPos(sp.i);
@@ -512,7 +622,7 @@ function renderGame(me){
     const corner=[0,10,20,30].includes(sp.i);
     const isHere=room.current_turn && here.some(p=>p.id===room.current_turn);
     const tokens=here.map(p=>{
-      const c=COLORS[(p.turn_order||1)-1]||COLORS[0];
+      const c=playerColor(p);
       return `<span class="token ${p.id===room.current_turn?'active':''}" style="background:${c}" title="${esc(p.nickname)}">${esc(p.nickname.slice(0,1))}</span>`;
     }).join('');
     return `<div class="space ${sp.t} ${sp.g?'group-'+sp.g:''} ${corner?'corner':''} ${isHere?'here':''} ${lastLanded===sp.i?'landed':''}" style="grid-row:${row};grid-column:${col}">
@@ -520,7 +630,7 @@ function renderGame(me){
   }).join('');
 
   const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
-    <span class="player-dot" style="background:${COLORS[(p.turn_order||1)-1]||COLORS[0]}">${esc(p.nickname.slice(0,1))}</span>
+    <span class="player-dot" style="background:${playerColor(p)}">${esc(p.nickname.slice(0,1))}</span>
     <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}${p.is_ai?' <span class="ai-mini">AI</span>':''}</strong><span>${money(p.cash)} · ${esc(BOARD[p.position]?.n||'출발')}</span></div>
     ${p.id===room.current_turn?'<span class="turn-badge">TURN</span>':''}</article>`).join('');
 
@@ -546,6 +656,7 @@ function renderGame(me){
             <div><small>${isMyTurn?'YOUR TURN':'NOW PLAYING'}</small><h2>${isMyTurn?'내 차례입니다':esc(current?.nickname||'플레이어')+'님 차례'}</h2></div></div>
           <p class="turn-desc">${isMyTurn?'주사위를 굴려 말을 이동하세요. 더블이 나오면 한 번 더 굴립니다.':'다른 플레이어가 이동 중입니다. 잠시만 기다려 주세요.'}</p>
           <button class="roll-btn" id="roll" ${(!isMyTurn||busy)?'disabled':''}>${rolling?'주사위 굴리는 중...':'주사위 굴리기'}</button>
+          ${(me.is_host&&!isMyTurn)?`<button class="secondary skip-btn" id="skip">턴 넘기기</button>`:''}
           <p id="err" class="error"></p>
         </section>
         <section class="players-panel"><div class="players-panel-title"><span>PLAYERS</span><span>${players.length}/4</span></div>
@@ -556,6 +667,7 @@ function renderGame(me){
   </main>`;
   $('leave-game').onclick=leaveRoom;
   $('roll').onclick=rollDice;
+  if($('skip')) $('skip').onclick=skipTurn;
   scheduleAI(me);
 }
 
@@ -610,6 +722,22 @@ async function runAITurn(aiId){
     localMessage=`${ai.nickname}: ${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
       (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
       (data.jail_escaped?' · 무인도 탈출!':'');
+  }
+  await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+  renderApp();
+}
+
+async function skipTurn(){
+  if(busy) return;
+  busy=true;
+  localMessage='턴을 넘깁니다...';
+  renderApp();
+  const {error}=await sb.rpc('skip_turn',{p_room_id:room.id,p_host_id:playerId});
+  busy=false;
+  if(error){
+    localMessage='턴을 넘기지 못했습니다.';
+  }else{
+    localMessage='다음 플레이어에게 턴을 넘겼습니다.';
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
   renderApp();
