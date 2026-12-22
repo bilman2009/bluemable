@@ -1,681 +1,598 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<title>모노폴리 – 친구와 함께하는 보드게임</title>
-<meta name="claude:search" content="한국 도시 이름으로 만든 모노폴리 보드게임입니다. 2~4명이 한 기기에서 돌아가며 하거나 컴퓨터(AI)와 섞어서 할 수 있고, 홈 화면에 게임 방법이 있습니다. 땅을 사고 통행료를 받아 마지막까지 살아남으면 이기며, 집·호텔 건설, 거래, 경매 규칙이 있고, 방 코드로 멀리 있는 친구와 온라인으로도 할 수 있습니다.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>블루마블 온라인</title>
 <style>
-:root{--t1:#1a6b5c;--t2:#0b2f33;--board:#dfe9df;--cell:#fbfcf7;--line:#a9bcae;--ink:#17302c;--c1:#16595a;--c2:#0a2b30;--gold:#f0bd4f;--btn:#f0b23a;--btnk:#2b1c00;--hk:#f6f1de;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t1:#0f3a38;--t2:#050f11;--board:#16282a;--cell:#213634;--line:#3a524e;--ink:#e6f1ec;--c1:#0e3b3b;--c2:#061b1f}}
-:root[data-theme="dark"]{--t1:#0f3a38;--t2:#050f11;--board:#16282a;--cell:#213634;--line:#3a524e;--ink:#e6f1ec;--c1:#0e3b3b;--c2:#061b1f}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100%;color:var(--hk);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:radial-gradient(ellipse at 50% -10%,var(--t1),var(--t2) 70%) fixed}
-h1,h2,h3,.logo,.nm,.msg{font-family:"Jua","Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-weight:400}
-button{font:inherit;font-weight:700;padding:9px 18px;border:0;border-radius:10px;background:var(--btn);color:var(--btnk);cursor:pointer;box-shadow:0 3px 0 #a56d0f;transition:transform .1s}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 #a56d0f}
-button.sec{background:var(--cell);color:var(--ink);box-shadow:0 3px 0 var(--line)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.pawn,.tkn{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;border:2px solid #fff;box-shadow:0 2px 4px #0007}
-.pawn{width:28px;height:28px;font-size:13px;flex:none}
-/* home */
-.home{max-width:560px;margin:0 auto;padding:22px 14px 40px;display:flex;flex-direction:column;gap:16px}
-.hero{text-align:center;padding:10px 0 4px}
-.hero h1{margin:0;font-size:clamp(46px,15vw,76px);color:var(--gold);text-shadow:0 4px 0 #8a5a08,0 10px 24px #0008;letter-spacing:.04em}
-.hero .dc{font-size:34px;letter-spacing:8px}
-.hero p{margin:6px 0 0;opacity:.85}
-.card{background:var(--cell);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 10px 30px #0006,inset 0 0 0 2px var(--line)}
-.card h2{margin:0 0 10px;font-size:22px}
-.card h3{margin:14px 0 4px;font-size:17px}
-.card ol,.card ul{margin:0;padding-left:20px;line-height:1.65}
-.seg{display:flex;gap:8px;margin-bottom:12px}
-.seg button{flex:1;background:var(--board);color:var(--ink);box-shadow:0 3px 0 var(--line)}
-.seg button.on{background:var(--btn);color:var(--btnk);box-shadow:0 3px 0 #a56d0f}
-.slot{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.slot input,.slot .ai{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--board);color:var(--ink);font:inherit;display:flex;align-items:center}
-.slot .tg{width:92px;padding:9px 4px;background:var(--board);color:var(--ink);box-shadow:0 3px 0 var(--line)}
-.go{width:100%;margin-top:8px;font-size:20px;padding:13px;font-family:"Jua",sans-serif;font-weight:400}
-/* game */
-.wrap{position:relative;width:min(calc(100vw - 10px),620px);margin:5px auto}
-#board{width:100%;aspect-ratio:1;display:grid;grid-template:repeat(11,1fr)/repeat(11,1fr);gap:2px;padding:4px;background:var(--board);border:4px solid var(--gold);border-radius:14px;box-shadow:0 14px 40px #000a}
-.cell{position:relative;background:var(--cell);color:var(--ink);border-radius:4px;display:flex;flex-direction:column;align-items:center;overflow:hidden;min-width:0;font-size:clamp(6px,1.7vw,10px);line-height:1.15;text-align:center}
-.band{width:100%;height:26%;flex:none;background-image:linear-gradient(180deg,#fff5,#0002)}
-.nm{margin-top:2px;font-size:clamp(7px,2vw,11.5px);word-break:keep-all}
-.pr{opacity:.7;font-weight:700}
-.ic{font-size:clamp(11px,3.3vw,20px);line-height:1}
-.cor{background:linear-gradient(135deg,var(--cell),var(--board))}
-.tk{position:absolute;bottom:1px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:1px}
-.tkn{width:clamp(12px,3.4vw,20px);height:clamp(12px,3.4vw,20px);font-size:clamp(7px,1.9vw,11px)}
-.tkn.hop{animation:hop .7s ease-in-out infinite}
-@keyframes hop{50%{transform:translateY(-4px)}}
-#ctr{grid-area:2/2/11/11;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px;overflow:hidden;color:var(--hk);font-size:clamp(9px,2.5vw,13px);background:repeating-linear-gradient(45deg,#ffffff07 0 8px,transparent 8px 16px),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 2px #f0bd4f66}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:clamp(16px,4.8vw,26px);color:var(--gold)}
-.top button{padding:3px 9px;font-size:11px;background:#ffffff1f;color:var(--hk);box-shadow:none}
-.pl{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.pi{display:flex;align-items:center;gap:5px;padding:3px 6px;border-radius:8px;background:#0004;min-width:0}
-.pi .pawn{width:1.9em;height:1.9em;font-size:.85em}
-.pi b{font-size:.95em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pi span{margin-left:auto;font-weight:700;color:var(--gold);white-space:nowrap}
-.pi.cur{background:#f0bd4f33;box-shadow:0 0 0 2px var(--gold)}
-.pi.out{opacity:.35}
-.msg{text-align:center;font-size:clamp(12px,3.6vw,18px);min-height:1.3em}
-.mid{display:flex;justify-content:center;align-items:center;min-height:clamp(34px,10vw,54px)}
-#dice{display:flex;gap:12px}
-.die{width:clamp(32px,9.5vw,50px);aspect-ratio:1;background:#fff;border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;box-shadow:0 4px 0 #b9b9b9,0 8px 12px #0006}
-.die i{border-radius:50%}
-.die i.on{background:#1b2b28}
-.deed{background:var(--cell);color:var(--ink);border-radius:8px;overflow:hidden;width:70%;text-align:center;box-shadow:0 4px 10px #0006}
-.deed .dband{height:12px}
-.deed b{display:block;font-family:"Jua",sans-serif;font-weight:400;font-size:1.5em;padding-top:2px}
-.deed span{display:block;padding:0 6px 5px;font-size:.9em}
-#act{display:flex;gap:6px;justify-content:center;min-height:32px}
-#act button{padding:6px 12px}
-#log{flex:1;min-height:0;overflow:hidden;font-size:.9em;opacity:.8;padding:0 4px}
-#log p{margin:0 0 1px}
-.ov{position:absolute;inset:0;background:#000b;display:grid;place-items:center;border-radius:14px;z-index:5}
-.win{background:var(--cell);color:var(--ink);padding:22px 26px;border-radius:18px;text-align:center;box-shadow:0 0 0 4px var(--gold)}
-.win div{font-size:54px}
-.win h2{margin:4px 0 14px;font-size:26px}
-.win button{margin:0 4px}
-.hp{position:absolute;inset:0;z-index:6;background:#000c;display:grid;place-items:center;border-radius:14px;padding:8px}
-.hpc{background:var(--cell);color:var(--ink);border-radius:16px;padding:14px 16px;max-height:100%;overflow:auto;width:100%;box-shadow:0 0 0 3px var(--gold);font-size:clamp(12px,3.3vw,15px);line-height:1.55}
-.hpc h2{margin:0 0 6px;font-size:22px}
-.hpc h3{margin:12px 0 2px;font-size:16px}
-.hpc ul{margin:0;padding-left:18px}
-.hpc button{display:block;margin:12px auto 0}
-.bd{position:absolute;top:2px;left:0;right:0;display:flex;justify-content:center;gap:1px}.bd i{width:clamp(4px,1.4vw,8px);height:clamp(4px,1.4vw,8px);background:#2fb36d;border:1px solid #0008}.bd i.H{width:clamp(10px,2.8vw,16px);background:#e5484d}
-.hpc .rw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0}.hpc .rw button{margin:0;padding:5px 11px}.hpc input[type=number]{padding:4px;border-radius:6px;border:2px solid var(--line);background:var(--board);color:var(--ink)}
-/* sound + quit */
-.top .tbtn{padding:3px 7px;font-size:12px;background:#ffffff1f;color:var(--hk);box-shadow:none;margin-left:2px}
-.top .tbtn.on{background:#f0bd4f;color:#2b1c00}
-.top .volwrap{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:2px}
-.top .vol{width:54px;height:18px;accent-color:var(--gold);cursor:pointer;margin:0;padding:0}
-.chatFab{position:fixed;right:14px;bottom:18px;z-index:9;width:50px;height:50px;border-radius:50%;font-size:22px;padding:0;background:var(--btn);box-shadow:0 5px 16px #0008;display:grid;place-items:center}
-.cbadge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;line-height:18px;padding:0 4px;display:none}
-.cbadge.on{display:block}
-.chatPanel{position:fixed;right:14px;bottom:76px;z-index:10;width:min(320px,calc(100vw - 28px));height:min(420px,60vh);background:var(--cell);color:var(--ink);border-radius:16px;box-shadow:0 16px 48px #000b,0 0 0 3px var(--gold);display:flex;flex-direction:column;overflow:hidden}
-.chatHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--c1);color:var(--hk);font-family:"Jua",sans-serif;font-size:17px}
-.chatHead button{padding:2px 9px;font-size:14px;background:#ffffff24;color:var(--hk);box-shadow:none}
-.chatLog{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px;background:var(--board)}
-.cm{max-width:88%;padding:6px 9px;border-radius:10px;background:var(--cell);font-size:13px;line-height:1.4;word-break:break-word;align-self:flex-start;box-shadow:0 1px 3px #0002}
-.cm.me{align-self:flex-end;background:#f7df9c;color:#2b1c00}
-.cm .cw{display:block;font-size:10px;font-weight:700;opacity:.65;margin-bottom:2px}
-.chatEmpty{margin:auto;font-size:12px;opacity:.55;text-align:center}
-.chatForm{display:flex;gap:6px;padding:8px;background:var(--cell);border-top:1px solid var(--line)}
-.chatForm input{flex:1;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:2px solid var(--line);background:var(--board);color:var(--ink);font:inherit;font-size:13px}
-.chatForm button{height:36px;padding:0 12px;font-size:13px}
-.quit{position:absolute;inset:0;z-index:8;background:#000c;display:grid;place-items:center;border-radius:14px;padding:16px}
-.quit .qc{background:var(--cell);color:var(--ink);border-radius:16px;padding:20px;max-width:320px;width:100%;box-shadow:0 0 0 3px var(--gold);text-align:center}
-.quit h2{margin:0 0 8px;font-size:22px}
-.quit p{margin:0 0 16px;font-size:14px;line-height:1.55;opacity:.85}
-.quit .rw{display:flex;gap:8px;justify-content:center}
-@media(prefers-reduced-motion:reduce){.tkn.hop{animation:none}button{transition:none}}
+:root{
+  --ink:#413e5b; --muted:#8e8aa8; --cream:#fffaf4; --paper:#ffffff;
+  --pink:#ff9fb4; --pink2:#ff7f9d; --purple:#a99bff; --purple2:#8b7bf0;
+  --mint:#83dcc2; --mint2:#57c9aa; --yellow:#ffd57e; --yellow2:#f4b942;
+  --blue:#9fc9ff; --blue2:#75aef5; --line:rgba(96,84,140,.10);
+  --shadow:0 16px 40px rgba(122,108,170,.13); --shadow-sm:0 8px 22px rgba(122,108,170,.10);
+  font-family:'Trebuchet MS','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+  color:var(--ink); background:#fff7ef; font-synthesis:none; text-rendering:optimizeLegibility;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;min-height:100vh;overflow-x:hidden}
+button,input{font:inherit}button{cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.3,1.2),box-shadow .18s,background .18s,opacity .18s}button:disabled{cursor:not-allowed;opacity:.5}
+body::before{content:'';position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(circle at 12% 10%,#ffe1e8 0,transparent 32%),
+  radial-gradient(circle at 84% 18%,#e5e0ff 0,transparent 30%),
+  radial-gradient(circle at 72% 92%,#d8f7ee 0,transparent 34%),
+  linear-gradient(145deg,#fffaf2,#f7f3ff 52%,#eefbf7)}
+body::after{content:'';position:fixed;inset:0;z-index:-2;opacity:.35;background-image:radial-gradient(#cfc8e8 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+#app{min-height:100vh}
+.home{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:clamp(2rem,6vw,5rem);max-width:1120px;margin:0 auto;padding:3rem 1.5rem}
+.hero{padding:2rem 0}
+.logo-mark{width:82px;height:82px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#ffbfce,#ff8fab 55%,#a99bff);color:#fff;font-weight:900;font-size:1.35rem;letter-spacing:-.04em;box-shadow:0 16px 36px rgba(255,143,171,.35),inset 0 2px 0 rgba(255,255,255,.55);margin-bottom:2rem;transform:rotate(-4deg);animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{50%{transform:rotate(3deg) translateY(-8px)}}
+.eyebrow{margin:0 0 .7rem;color:#b09af0;font-size:.72rem;font-weight:900;letter-spacing:.18em}
+.hero h1{margin:0;font-size:clamp(3.2rem,7.4vw,6rem);line-height:.98;letter-spacing:-.075em;font-weight:900;color:#45405f}
+.hero-copy{margin:1.7rem 0 0;color:var(--muted);font-size:1rem;line-height:1.85;font-weight:600}
+.panel{background:rgba(255,255,255,.82);border:1.5px solid rgba(255,255,255,.95);border-radius:34px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.home-panel{padding:2rem}
+.panel.narrow{width:min(470px,calc(100vw - 2rem));padding:2rem}
+.field{display:grid;gap:.55rem;margin-bottom:1rem}
+.field span{color:#706a8d;font-size:.82rem;font-weight:800}
+.field input,.code-input{width:100%;padding:1rem 1.05rem;border-radius:18px;border:2px solid #efeaf9;background:#fbf9ff;color:#45405f;outline:none;transition:.2s;font-weight:700}
+.field input::placeholder,.code-input::placeholder{color:#b8b2cb;font-weight:600}
+.field input:focus,.code-input:focus{border-color:#c9bdff;background:#fff;box-shadow:0 0 0 5px rgba(169,155,255,.12)}
+.primary,.secondary,.ghost{border:0;border-radius:18px;padding:1rem 1.2rem;font-weight:900}
+.primary{width:100%;background:linear-gradient(145deg,#ffadc0,#ff829f);color:#fff;box-shadow:0 10px 22px rgba(255,130,159,.28),inset 0 2px 0 rgba(255,255,255,.35)}
+.primary:hover:not(:disabled){transform:translateY(-3px) scale(1.01);box-shadow:0 15px 28px rgba(255,130,159,.34)}
+.secondary{background:linear-gradient(145deg,#fff,#f6f2ff);color:#6d62a7;border:2px solid #ebe5ff;box-shadow:var(--shadow-sm)}
+.secondary:hover:not(:disabled){transform:translateY(-2px);background:#fff}
+.ghost{background:transparent;color:#938ca9}.ghost:hover{color:#615985}
+.small{padding:.6rem .9rem;font-size:.82rem;border-radius:13px}
+.divider{display:flex;align-items:center;gap:1rem;margin:1.2rem 0;color:#b2acc4;font-size:.72rem;font-weight:700}
+.divider::before,.divider::after{content:'';height:2px;flex:1;background:#f0ebfb;border-radius:2px}
+.join-row{display:grid;grid-template-columns:1fr auto;gap:.6rem}
+.code-input{letter-spacing:.2em;font-weight:900;text-align:center;text-transform:uppercase}
+.error{color:#ef6b86;font-size:.84rem;line-height:1.55;font-weight:700}
+.hint{margin:1.2rem 0 0;color:#aaa4bf;font-size:.75rem;text-align:center;font-weight:600}
+.muted{color:var(--muted);line-height:1.7;font-weight:600}.center{text-align:center}
+.center-screen{min-height:100vh;display:grid;place-items:center;padding:1rem}
+.lobby{width:min(1000px,calc(100% - 2rem));margin:0 auto;padding:2rem 0 3rem}
+.lobby-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin-bottom:1.5rem}
+.lobby-head>:first-child{justify-self:start}.lobby-head>:last-child{justify-self:end}
+.lobby-head h1{margin:0;font-size:1.8rem;letter-spacing:-.04em;color:#4b4568}
+.room-code-card{position:relative;overflow:hidden;padding:1.6rem;border-radius:30px;background:linear-gradient(120deg,#fff3f6,#f1edff 55%,#eafbf6);border:2px solid #fff;text-align:center;margin-bottom:1.2rem;box-shadow:var(--shadow)}
+.room-code-card::after{content:'✿';position:absolute;font-size:5rem;color:rgba(255,143,171,.18);top:-20px;right:16px;transform:rotate(18deg)}
+.room-code-card span{color:#a08fcf;font-size:.72rem;font-weight:900;letter-spacing:.16em}
+.room-code-card strong{display:block;margin:.3rem 0;font-size:clamp(2rem,6vw,2.8rem);letter-spacing:.3em;color:#7b6ed6;text-shadow:0 2px 0 #fff}
+.room-code-card p{margin:0;color:#938daa;font-size:.78rem;font-weight:600}
+.player-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+.player-card{display:flex;align-items:center;gap:.85rem;padding:1rem;border-radius:24px;background:#fff;border:2px solid #fff;box-shadow:var(--shadow-sm);position:relative;min-height:86px;transition:transform .2s}
+.player-card:hover{transform:translateY(-2px)}
+.player-card.ready{border-color:#bdf0df;background:linear-gradient(150deg,#fff,#f0fff9)}
+.player-card.empty{opacity:.55;border:2px dashed #ddd6ef;background:rgba(255,255,255,.4);box-shadow:none}
+.avatar{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#ffdce5,#ffb8c8);color:#a94e68;font-weight:900;font-size:1.05rem;box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+.player-info{min-width:0;flex:1}.name-row{display:flex;align-items:center;gap:.4rem}
+.name-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem;color:#4e4869}
+.badge{font-size:.56rem;background:#ffe4a8;color:#8f6918;padding:.18rem .4rem;border-radius:999px;font-weight:900}
+.status{display:block;margin-top:.22rem;color:#aca6c0;font-size:.69rem;font-weight:700}
+.status.online{color:#40ba95}.status.online::before{content:'●';font-size:.52rem;margin-right:.3rem}
+.seat{color:#c5bfd7;font-size:.78rem;font-weight:900}
+.ready-tag{position:absolute;right:.85rem;bottom:.72rem;color:#b7b1c9;font-size:.62rem;font-weight:800}
+.ready-tag.on{color:#36b58e}
+.lobby-actions{display:flex;gap:.7rem;margin-top:1.2rem}
+.ready-button{flex:1;border:2px solid #eee8fb;background:#fff;color:#72699c;border-radius:20px;padding:1rem;font-weight:900;box-shadow:var(--shadow-sm)}
+.ready-button:hover{transform:translateY(-2px)}
+.ready-button.cancel{border-color:#ffd2dd;color:#e56584;background:#fff7f9}
+.start{flex:1.35}
+.game-page{width:min(1240px,calc(100% - 1.4rem));margin:0 auto;padding:1rem 0 1.4rem}
+.game-topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem .9rem;margin-bottom:.9rem;background:rgba(255,255,255,.86);border:2px solid #fff;border-radius:24px;box-shadow:var(--shadow-sm);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:.7rem}
+.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#ffb6c7,#ff8ea9);color:#fff;font-weight:900;font-size:.82rem;box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.brand p{margin:0;color:#aaa3bd;font-size:.55rem;letter-spacing:.14em;font-weight:900}
+.brand strong{display:block;color:#7b6ed6;font-size:.82rem;letter-spacing:.13em}
+.round-box{text-align:center;padding:.25rem .9rem;border-left:2px solid #f2edfb;border-right:2px solid #f2edfb}
+.round-box span{display:block;color:#aaa3bd;font-size:.55rem;letter-spacing:.14em;font-weight:900}
+.round-box strong{font-size:1rem;color:#5a5378}
+.turn-status{display:flex;align-items:center;gap:.6rem;padding:.45rem .85rem;border-radius:16px;background:#fff6e4;border:2px solid #ffedc7}
+.turn-status .dot{width:9px;height:9px;border-radius:50%;background:#ffc14d;box-shadow:0 0 0 4px rgba(255,193,77,.18);animation:dotPulse 1.4s infinite}
+.turn-status small{display:block;color:#b39a67;font-size:.55rem;letter-spacing:.08em;font-weight:800}
+.turn-status strong{display:block;color:#8d6a2b;font-size:.84rem}
+@keyframes dotPulse{50%{opacity:.45;transform:scale(.8)}}
+.icon-btn{border:2px solid #eee8fb;background:#fff;color:#918aa8;border-radius:13px;padding:.55rem .8rem;font-size:.75rem;font-weight:800}
+.icon-btn:hover{background:#faf7ff;color:#6c6294}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:.9rem;align-items:start}
+.board-panel{min-width:0;padding:9px;border-radius:34px;background:linear-gradient(145deg,#ffe8ee,#efe9ff 48%,#e0f9f1);box-shadow:0 24px 60px rgba(122,108,170,.16)}
+.board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:3px;padding:8px;border-radius:27px;background:#fdfbff;position:relative;box-shadow:inset 0 3px 12px rgba(122,108,170,.08)}
+.space{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:8px;padding:2px;background:#fff;border:1.5px solid #f5f0fc;border-top:4px solid #d9d1ee;font-size:clamp(5px,.67vw,8.5px);text-align:center;transition:transform .18s,box-shadow .18s}
+.space:hover{transform:translateY(-1px);z-index:1}
+.space-name{line-height:1.03;font-weight:900;word-break:keep-all;color:#5e587b}
+.space-price{color:#a18ccb;font-size:.88em;font-weight:800}
+.space.group-1{border-top-color:#b9a6ff;background:#fbf8ff}.space.group-2{border-top-color:#ffcf78;background:#fffaf0}
+.space.group-3{border-top-color:#7edcc2;background:#f4fffb}.space.group-4{border-top-color:#ff9fb2;background:#fff7f9}
+.space.gold{background:linear-gradient(145deg,#fff8df,#ffefbb);border-top-color:#ffc94f;color:#a9740d}
+.space.gold .space-name{color:#9d6c08}
+.space.island,.space.space{background:linear-gradient(145deg,#e9fbf5,#d6f5eb);border-top-color:#5fd2b1}
+.space.fund_office,.space.fund{background:linear-gradient(145deg,#f3edff,#e8ddff);border-top-color:#b9a6ff}
+.space.start{background:linear-gradient(145deg,#fff0e9,#ffdfd2);border-top-color:#ffab8e}
+.space.start .space-name{color:#c16849}
+.space.corner{border-radius:12px}.space.corner .space-name{font-size:1.25em}
+.space.here{box-shadow:0 0 0 2.5px #ffd36b,0 5px 16px rgba(255,193,77,.3);z-index:2}
+.space.landed{animation:landPulse 1.05s ease 2}
+@keyframes landPulse{50%{transform:scale(1.02);box-shadow:0 0 0 3px #ffbf4d,0 0 22px rgba(255,191,77,.55)}}
+.tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;min-height:9px;position:absolute;bottom:1px;left:1px;right:1px}
+.token{width:clamp(11px,1.55vw,18px);height:clamp(11px,1.55vw,18px);border-radius:50%;display:grid;place-items:center;color:#4a3350;font-size:clamp(5px,.58vw,8px);font-weight:900;border:2px solid rgba(255,255,255,.95);box-shadow:0 3px 8px rgba(105,80,140,.25);transition:.25s}
+.token.active{outline:2.5px solid #fff;outline-offset:1px;animation:tokenPulse 1.1s infinite;z-index:3}
+@keyframes tokenPulse{50%{transform:scale(1.16) translateY(-1px)}}
+.board-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;border-radius:22px;padding:1rem;background:radial-gradient(circle at 50% 30%,#fff7e3,transparent 58%),linear-gradient(145deg,#fffdf8,#faf6ff);border:2px solid #fff;box-shadow:inset 0 2px 14px rgba(122,108,170,.06);overflow:hidden}
+.board-center::before{content:'';position:absolute;inset:11%;border:2px dashed #efe8fb;border-radius:16px}
+.board-title{margin:0;color:#cbbff2;font-size:clamp(1rem,2.9vw,2.7rem);font-weight:900;letter-spacing:.18em;white-space:nowrap}
+.board-sub{color:#c9c3da;font-size:clamp(.5rem,.75vw,.68rem);letter-spacing:.18em;margin-top:-.45rem;font-weight:800}
+.dice-display{display:flex;gap:.6rem;position:relative;z-index:1}
+.dice-display div{width:clamp(40px,5.2vw,66px);aspect-ratio:1;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#fff4da);color:#6e5e8e;font-size:clamp(1.2rem,2.5vw,2rem);font-weight:900;box-shadow:0 8px 18px rgba(146,126,194,.18),inset 0 2px 0 #fff,0 0 0 2px #f4edff;transition:.2s}
+.dice-display.rolling div{animation:diceRoll .22s linear infinite}
+.dice-display.rolling div:nth-child(2){animation-delay:.1s}
+@keyframes diceRoll{25%{transform:rotate(-8deg) translateY(-5px)}75%{transform:rotate(8deg) translateY(4px)}}
+.dice-sum{margin:0;color:#a58acb;font-size:.76rem;font-weight:900}
+.board-event{margin:0;color:#9d96b2;font-size:clamp(.58rem,1.02vw,.78rem);text-align:center;max-width:280px;line-height:1.55;position:relative;z-index:1;min-height:2.4em;font-weight:600}
+.game-side{display:grid;gap:.7rem}
+.turn-panel{padding:1.15rem;border-radius:26px;background:rgba(255,255,255,.9);border:2px solid #fff;box-shadow:var(--shadow-sm)}
+.turn-panel.my-turn-panel{border-color:#ffe1a8;background:linear-gradient(160deg,#fffdf5,#fff8e8);box-shadow:0 0 0 4px rgba(255,213,126,.15),var(--shadow-sm)}
+.turn-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.85rem}
+.turn-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;color:#513b5d;font-weight:900;background:linear-gradient(145deg,#ffe0e8,#ffb7c8);box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+.turn-head small{display:block;color:#aaa3c0;font-size:.58rem;letter-spacing:.08em;font-weight:900}
+.turn-head h2{margin:.1rem 0 0;font-size:1.05rem;letter-spacing:-.02em;color:#504968}
+.turn-desc{margin:0 0 .9rem;color:#9790ad;font-size:.75rem;line-height:1.6;font-weight:600}
+.roll-btn{width:100%;border:0;border-radius:19px;padding:1.05rem;background:linear-gradient(145deg,#ffb1c4,#ff839f);color:#fff;font-weight:900;font-size:.95rem;box-shadow:0 12px 24px rgba(255,131,159,.3),inset 0 2px 0 rgba(255,255,255,.35)}
+.roll-btn:hover:not(:disabled){transform:translateY(-3px) scale(1.01);box-shadow:0 17px 30px rgba(255,131,159,.36)}
+.roll-btn:disabled{filter:saturate(.5)}
+.players-panel{padding:.7rem;border-radius:26px;background:rgba(255,255,255,.88);border:2px solid #fff;box-shadow:var(--shadow-sm)}
+.players-panel-title{display:flex;justify-content:space-between;padding:.3rem .4rem .65rem;color:#aaa3bd;font-size:.6rem;letter-spacing:.12em;font-weight:900}
+.player-list{display:grid;gap:.45rem}
+.game-player{display:flex;align-items:center;gap:.65rem;padding:.7rem;border-radius:17px;background:#faf8ff;border:2px solid transparent;transition:.2s}
+.game-player.current{border-color:#ffe0a3;background:#fffaf0}
+.player-dot{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;color:#4e355d;font-weight:900;font-size:.8rem;border:2.5px solid #fff;box-shadow:0 4px 10px rgba(105,80,140,.2)}
+.game-player div{flex:1;min-width:0}
+.game-player strong{display:block;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#514a6c}
+.game-player span{display:block;color:#9c95b2;font-size:.66rem;margin-top:.12rem;font-weight:700}
+.turn-badge{color:#de9e22!important;font-size:.55rem!important;font-weight:900;letter-spacing:.08em}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;padding:.8rem 1.1rem;border-radius:18px;background:#effcf7;border:2px solid #c9f2e4;color:#3d9f81;font-size:.78rem;font-weight:800;box-shadow:0 15px 36px rgba(91,170,143,.18);transition:.25s;max-width:calc(100vw - 2rem);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.spinner{width:38px;height:38px;border:4px solid #eee7fb;border-top-color:#ff9fb4;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:980px){.game-layout{grid-template-columns:1fr}.game-side{grid-template-columns:1fr 1fr}.players-panel{grid-column:1/-1}}
+@media(max-width:780px){.home{grid-template-columns:1fr;gap:1rem;padding-top:2rem}.hero{text-align:center;padding-bottom:0}.logo-mark{margin:0 auto 1.5rem}.hero-copy br{display:none}.player-grid{grid-template-columns:1fr}.lobby-head{grid-template-columns:auto 1fr auto}.lobby-head h1{font-size:1.35rem}.game-topbar{flex-wrap:wrap}.round-box{border:0}}
+@media(max-width:560px){.game-side{grid-template-columns:1fr}.board-panel{padding:5px;border-radius:22px}.board{gap:1.5px;padding:5px;border-radius:18px}.space{border-radius:5px;border-top-width:3px}.space-price{display:none}.board-title{font-size:.9rem}.game-page{width:calc(100% - .7rem)}.turn-status{padding:.35rem .6rem}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const C={br:'#8b5a2b',lb:'#7cc8ef',pk:'#e75480',or:'#f39c12',rd:'#d63a2f',yl:'#f1c40f',gr:'#27ae60',bl:'#2c3e9e'};
-const S=[['출발','g'],['수원','p',60,2,'br'],['사회사업기금','b'],['용인','p',60,4,'br'],['소득세','t',200],['광주역','r',200],['군산','p',100,6,'lb'],['찬스','c'],['익산','p',100,6,'lb'],['전주','p',120,8,'lb'],
-['감옥','j'],['경주','p',140,10,'pk'],['전력공사','u',150],['포항','p',140,10,'pk'],['대구','p',160,12,'pk'],['부산역','r',200],['창원','p',180,14,'or'],['사회사업기금','b'],['울산','p',180,16,'or'],['부산','p',200,18,'or'],
-['주차장','f'],['제주','p',220,20,'rd'],['찬스','c'],['여수','p',220,22,'rd'],['광주','p',240,24,'rd'],['춘천역','r',200],['춘천','p',260,26,'yl'],['강릉','p',260,28,'yl'],['수자원공사','u',150],['원주','p',280,30,'yl'],
-['감옥으로가시오!','h'],['청주','p',300,32,'gr'],['천안','p',300,34,'gr'],['사회사업기금','b'],['대전','p',320,36,'gr'],['서울역','r',200],['찬스','c'],['인천','p',350,40,'bl'],['사치세','t',100],['서울','p',400,50,'bl']];
-const IC={g:'🏁',c:'❓',b:'💰',t:'💸',r:'🚆',u:'💡',j:'🔒',f:'🅿️',h:'👮'};
-const CH=[['월급 보너스 +100만',100],['과속 벌금 −50만',-50],['복권 당첨 +150만',150],['병원비 −80만',-80],['감옥으로 이동!','j'],['출발점으로 이동 (+200만)','g']];
-const FUND=[['사회사업 지원금 +100만',100],['장학금 기부 −50만',-50],['지역 축제 수익 +80만',80],['공공시설 분담금 −100만',-100],['복지 포인트 환급 +50만',50],['환경 정비 비용 −30만',-30]];
-const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const AIN=['민수','지영','태호','하준'],PC=['#e5484d','#3b82f6','#2fb36d','#a855f7'];
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// 기본 Supabase 연결 정보: 사용자가 제공한 프로젝트의 공개용 Publishable Key
-const DEFAULT_SUPABASE_URL='https://orjdsfaqqecmwiernbrr.supabase.co';
-const DEFAULT_SUPABASE_KEY='sb_publishable_9qaEHpzFitkccvVKTtJdAA_tF-3jOHu';
-if(!localStorage.getItem('ddb_supabase_url')) localStorage.setItem('ddb_supabase_url',DEFAULT_SUPABASE_URL);
-if(!localStorage.getItem('ddb_supabase_key')) localStorage.setItem('ddb_supabase_key',DEFAULT_SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-const r6=()=>1+Math.random()*6|0;
-let setup={n:2,s:[0,0,0,0],names:['플레이어1','플레이어2','플레이어3','플레이어4']};
-let P=null,own,cur,st,over,L,dice=[1,1],hp=0,bl=[],au=null,dg=null,extraRoll=0;
-function home(){
-  P=null;
-  $('app').innerHTML=`<div class="home">
-  <header class="hero"><div class="dc">🎲🏠🎲</div><h1>모노폴리</h1><p>도시를 사고, 통행료를 받고, 끝까지 살아남으세요</p></header>
-  <section class="card"><h2>게임 설정</h2>
-   <div class="seg">${[2,3,4].map(k=>`<button class="${setup.n===k?'on':''}" onclick="setN(${k})">${k}명</button>`).join('')}</div>
-   ${[...Array(setup.n)].map((_,k)=>`<div class="slot"><i class="pawn" style="background:${PC[k]}">${k+1}</i>${setup.s[k]?`<span class="ai">${AIN[k]} (컴퓨터)</span>`:`<input value="${esc(setup.names[k])}" maxlength="8" oninput="setup.names[${k}]=this.value" aria-label="플레이어 ${k+1} 이름">`}<button class="tg" onclick="tg(${k})">${setup.s[k]?'🤖 AI':'🙂 사람'}</button></div>`).join('')}
-   <p style="margin:6px 0 0;font-size:13px;opacity:.75">한 기기를 돌려 가며 플레이해요. 오른쪽 버튼으로 사람과 AI를 바꿀 수 있어요.</p>
-   <button class="go" onclick="begin()">게임 시작</button></section>
-  <section class='card'><h2>🌐 멀리 있는 친구와 (온라인)</h2><p style='margin:0 0 8px;font-size:13px;opacity:.8'>한 명이 방 코드로 방을 만들고, 친구들은 같은 코드로 참가해요. 친구가 이 페이지 링크를 열 수 있어야 해요. 참가하는 친구는 위 첫 번째 칸에 이름을 적어 주세요. 방장은 위 설정에서 사람 자리 수를 정해요.</p><details open style='margin:0 0 10px;font-size:13px;line-height:1.7'><summary style='cursor:pointer;font-weight:700'>연결 방법</summary>
-   <ol style='margin:4px 0 0;padding-left:18px'>
-   <li>Supabase 연결 정보는 미리 입력되어 있어요. 다른 기기에서는 같은 정보가 자동으로 설정돼요.</li>
-   <li>방장은 인원과 사람 자리를 정한 뒤 방 코드를 입력하고 “방 만들기”를 눌러요.</li>
-   <li>친구는 같은 서버 설정을 저장하고, 자기 이름과 방 코드를 입력한 뒤 “참가”를 눌러요.</li>
-   <li>방장은 참가자 목록을 확인하고 “온라인 게임 시작”을 눌러요.</li>
-   </ol>
-   <div style='opacity:.75;margin-top:4px'>방장이 게임 상태를 관리해요. 방장 연결이 끊기면 해당 방의 게임도 중단될 수 있어요.</div>
-   </details><details style='margin:0 0 10px;font-size:13px;line-height:1.6'><summary style='cursor:pointer;font-weight:700'>최초 1회 온라인 서버 연결 설정</summary>
-   <p>실시간 온라인 플레이에는 Supabase 프로젝트가 필요해. 이 게임에는 Supabase Project URL과 Publishable Key가 미리 입력되어 있어. 다른 프로젝트를 사용하려면 여기서 바꾸면 돼.</p>
-   <input id='su' placeholder='Supabase Project URL (https://...supabase.co)' value='${esc(localStorage.getItem("ddb_supabase_url")||DEFAULT_SUPABASE_URL)}' style='width:100%;height:40px;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--board);color:var(--ink);margin:3px 0'>
-   <input id='sk' placeholder='Supabase anon / publishable key' value='${esc(localStorage.getItem("ddb_supabase_key")||DEFAULT_SUPABASE_KEY)}' style='width:100%;height:40px;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--board);color:var(--ink);margin:3px 0'>
-   <button class='sec' onclick='saveSupabaseConfig()'>서버 설정 저장</button>
-   <p style='opacity:.75'>Supabase 대시보드에서 Realtime 기능이 활성화되어 있어야 해. 비밀키(service_role)는 절대 입력하지 마.</p>
-   </details>
-   <div class='slot'><input id='rc' placeholder='방 코드 (영문·숫자)' maxlength='12' value='${esc(NET.code||'')}' aria-label='방 코드'><button class='tg' onclick='net(1)'>방 만들기</button><button class='tg' onclick='net(0)'>참가</button></div><div id='ns' style='font-size:14px;line-height:1.6'>${nsHtml()}</div><div id='pp'>${NET.ppH||''}</div></section>
-  <section class="card"><h2>게임 방법</h2>
-   <ol><li>내 차례에 🎲 주사위를 굴려 나온 수만큼 이동해요.</li><li>주인 없는 땅에 서면 돈을 내고 살 수 있어요.</li><li>다른 사람 땅에 서면 그 사람에게 통행료를 내요.</li><li>돈이 0 아래로 내려가면 파산이에요. 마지막까지 남은 사람이 우승!</li></ol>
-   <h3>알아두면 좋은 규칙</h3>
-   <ul><li>시작 자금은 1500만, 출발 칸을 지날 때마다 +200만</li><li>같은 색 도시를 모두 가지면 통행료 2배</li><li>역 🚆은 가진 역 수 × 25만, 공사 💡는 주사위 눈 × 4만</li><li>찬스 ❓에서는 상금이나 벌금, 감옥행이 나와요</li><li>주사위 두 개가 같은 눈이면 감옥에 있든 없든 한 번 더 굴려요</li><li>감옥 🔒에서는 더블이 나와야 탈출하고, 탈출 후 한 번 더 굴려 이동해요</li><li>아무도 안 산 땅은 경매로 넘어가요</li><li>같은 색을 모으면 🏗️ 집(4채)·호텔을 짓고, 🤝 다른 사람과 땅을 거래할 수 있어요 (내 차례 시작에만)</li></ul></section></div>`;
-}
-function setN(k){setup.n=k;home()}
-function tg(k){setup.s[k]=setup.s[k]?0:1;home()}
-function begin(){
-  P=[...Array(setup.n)].map((_,k)=>({n:setup.s[k]?AIN[k]:(setup.names[k].trim()||'플레이어'+(k+1)),c:PC[k],ai:setup.s[k],m:1500,pos:0,jail:0,out:0}));
-  hp=0;bl=Array(40).fill(0);au=dg=null;own=Array(40).fill(-1);cur=0;st=0;over=0;extraRoll=0;dice=[1,1];L=[`${P[0].n}님부터 시작해요!`];turn();
-}
-function log(t){L.push(t);if(L.length>40)L.shift()}
-function turn(){if(P[cur].ai)aib();render();if(!over&&P[cur].ai)setTimeout(roll,900)}
-function dh(){return dice.map(d=>`<div class="die">${[...Array(9)].map((_,j)=>`<i${PIPS[d].includes(j)?' class="on"':''}></i>`).join('')}</div>`).join('')}
-function roll(){
-  if(st!==0||over)return;st=1;const p=P[cur];render();let t=0;
-  const iv=setInterval(()=>{dice=[r6(),r6()];$('dice').innerHTML=dh();
-    if(++t>=8){clearInterval(iv);const n=dice[0]+dice[1];log(`${p.n}: 주사위 ${dice[0]}+${dice[1]} = ${n}`);
-      if(p.jail>0){
-        if(dice[0]===dice[1]){
-          p.jail=0;extraRoll=0;log(`🔓 ${p.n} 더블! 감옥 탈출, 한 번 더 굴립니다`);render();
-          setTimeout(()=>{st=0;roll()},750);
-        }else{
-          extraRoll=0;p.jail--;log(`${p.n}님은 감옥에서 쉬는 중${p.jail?` (남은 턴 ${p.jail})`:' (다음 턴 자동 석방)'}`);return done();
-        }
-      }else{extraRoll=dice[0]===dice[1]?1:0;mv(n)}}},70);
-}
-function mv(n){
-  const p=P[cur];let k=0;
-  (function s(){p.pos=(p.pos+1)%40;if(p.pos===0){p.m+=200;log(`${p.n} 출발점 통과 +200만`)}render();
-    if(++k<n)setTimeout(s,170);else setTimeout(()=>land(n),220)})();
-}
-function rent(i,n){
-  const s=S[i],o=own[i];
-  if(s[1]==='p'){const b=bl[i];return b?s[3]*M[b]:s[3]*(mono(i)?2:1)}
-  if(s[1]==='r')return 25*S.filter((x,j)=>x[1]==='r'&&own[j]===o).length;
-  return n*4;
-}
-function jail(p){p.pos=10;p.jail=2;log(`${p.n} 감옥행!`)}
-function land(n){
-  const p=P[cur],i=p.pos,s=S[i],t=s[1];
-  if(t==='p'||t==='r'||t==='u'){
-    if(own[i]<0){
-      if(p.ai){if(p.m>=s[2]+150){buy();return done()}log(`${p.n}님은 사지 않았어요`);return auc(i)}
-      st=2;log(`${p.n}님, ${s[0]}을(를) 살까요?`);return render();
-    }else if(own[i]!==cur){const r=rent(i,n);p.m-=r;P[own[i]].m+=r;log(`${p.n} → ${P[own[i]].n}에게 통행료 ${r}만`)}
-  }else if(t==='t'){p.m-=s[2];log(`${p.n} ${s[0]} −${s[2]}만`)}
-  else if(t==='c'){const k=CH[Math.random()*CH.length|0];log(`❓ ${p.n}: ${k[0]}`);if(k[1]==='j')jail(p);else if(k[1]==='g'){p.m+=200;p.pos=0}else p.m+=k[1]}
-  else if(t==='b'){const k=FUND[Math.random()*FUND.length|0];p.m+=k[1];log(`💰 ${p.n}: ${k[0]}`)}
-  else if(t==='h')jail(p);
-  done();
-}
-function buy(){const p=P[cur],s=S[p.pos];p.m-=s[2];own[p.pos]=cur;log(`${p.n}이(가) ${s[0]} 구입 (−${s[2]}만)`)}
-function hb(y){if(st!==2)return;if(y){buy();done()}else auc(P[cur].pos)}
-function done(){
-  st=3;const p=P[cur];if(tp){clearTrade();log('⏰ 응답이 없어 거래 제안이 취소됐어요')}
-  if(p.m<0){p.out=1;own.forEach((o,j)=>{if(o===cur){own[j]=-1;bl[j]=0}});log(`💥 ${p.n} 파산!`)}
-  render();
-  setTimeout(()=>{
-    const alive=P.filter(x=>!x.out);
-    if(alive.length<=1){over=1;log(`🏆 ${alive[0]?alive[0].n:''} 승리!`);return render()}
-    if(extraRoll){extraRoll=0;st=0;log(`🎲 ${p.n} 더블! 한 번 더 굴려요`);return turn()}
-    do{cur=(cur+1)%P.length}while(P[cur].out);
-    st=0;turn();
-  },900);
-}
-function tgh(){hp=hp?0:1;render()}
-function helpHtml(){
-  return `<div class="hp"><div class="hpc"><h2>❓ 칸 설명</h2>
-  <h3>❓ 찬스 칸</h3><ul>${CH.map(c=>`<li>${c[0]}</li>`).join('')}</ul><p style="margin:2px 0 0">서 있는 순간 카드 한 장이 무작위로 정해져요.</p>
-  <h3>🔒 감옥 · 👮 감옥행</h3><ul><li>감옥에 갇히면 주사위를 굴려 같은 눈(더블)이 나와야 탈출해요.</li><li>더블로 탈출하면 한 번 더 굴려서 그 눈만큼 이동해요.</li><li>더블이 안 나오면 그 턴은 쉬고, 두 턴 안에 탈출하지 못하면 자동으로 풀려나요.</li><li>쉬는 동안에도 내 땅의 통행료는 받을 수 있어요.</li></ul>
-  <h3>🏁 출발</h3><ul><li>출발 칸을 지날 때마다 +200만이에요.</li></ul>
-  <h3>💸 세금</h3><ul><li>소득세 200만, 사치세 100만을 내요.</li></ul>
-  <h3>🚆 역 · 💡 공사</h3><ul><li>역 통행료는 가진 역 수 × 25만이에요.</li><li>공사 통행료는 주사위 눈의 합 × 4만이에요.</li></ul>
-  <h3>🏙️ 도시 통행료</h3><ul><li>칸에 적힌 숫자는 가격(만)이고, 통행료는 가격에 따라 올라가요.</li><li>같은 색 도시를 모두 가지면 통행료가 2배예요.</li></ul>
-  <h3>🅿️ 무료주차</h3><ul><li>아무 일도 일어나지 않고 쉬어 가요.</li></ul>
-  <button onclick="tgh()">닫기</button></div></div>`;
-}
-function renderBase(){
-  if(!P)return;
-  let h='';
-  S.forEach((s,i)=>{
-    const r=i<=10?10:i<=20?10-(i-10):i<=30?0:i-30;
-    const c=i<=10?10-i:i<=20?0:i<=30?i-20:10;
-    const t=s[1],o=own[i],cor=i%10===0;
-    const sty=`grid-area:${r+1}/${c+1}`+(o>=0?`;box-shadow:inset 0 0 0 3px ${P[o].c};background:color-mix(in srgb,${P[o].c} 18%,var(--cell))`:'');
-    h+=`<div class="cell${cor?' cor':''}" style="${sty}">`;
-    if(t==='p')h+=`<div class="band" style="background-color:${C[s[4]]}"></div>`;
-    h+=`<div class="nm">${s[0]}</div>`;
-    if(IC[t])h+=`<div class="ic">${IC[t]}</div>`;
-    if(s[2])h+=`<div class="pr">${s[2]}</div>`;
-    if(bl[i])h+=`<div class='bd'>${bl[i]>4?`<i class='H'></i>`:'<i></i>'.repeat(bl[i])}</div>`;h+=`<div class="tk">${P.map((p,k)=>!p.out&&p.pos===i?`<i class="tkn${k===cur&&!over?' hop':''}" style="background:${p.c}">${k+1}</i>`:'').join('')}</div></div>`;
-  });
-  const p=P[cur],s=S[p.pos];
-  let mid=`<div id="dice">${dh()}</div>`;
-  if(st===2){const col=C[s[4]]||'#5b6b67';mid=`<div class="deed"><div class="dband" style="background:${col}"></div><b>${s[0]}</b><span>가격 ${s[2]}만 · 통행료 ${s[1]==='p'?s[3]+'만':s[1]==='r'?'25만×보유 역':'주사위×4만'}</span></div>`}
-  let act=`<span>${p.n}님 차례…</span>`;if(st===5&&au)({mid,act}=aview());
-  if(!over&&!p.ai&&mine(cur)){
-    if(st===0)act=`<button onclick="roll()">🎲 굴리기</button><button class='sec' onclick='dlg(1)' aria-label='건설'>🏗️</button><button class='sec' onclick='dlg(2)' aria-label='거래'>🤝</button>`;
-    else if(st===2)act=`<button onclick="hb(1)" ${p.m<s[2]?'disabled':''}>구입 ${s[2]}만</button><button class="sec" onclick="hb(0)">넘기기</button>`;
-  }
-  const ov=over?`<div class="ov"><div class="win"><div>🏆</div><h2>${esc(L[L.length-1].replace('🏆 ',''))}</h2><button onclick="begin()">다시 하기</button><button class="sec" onclick="home()">홈으로</button></div></div>`:'';
-  h+=`<div id="ctr"><div class="top"><span class="logo">모노폴리</span><span><span class="volwrap"><button class="tbtn${soundOn?' on':''}" id="sndBtn" onclick="toggleSound()" aria-label="소리 켜기/끄기">${soundOn?'🔊':'🔇'}</button><input class="vol" id="volRange" type="range" min="0" max="100" step="5" value="${Math.round(masterVol*100)}" oninput="setVolume(this.value)" aria-label="전체 소리 볼륨" title="볼륨 ${Math.round(masterVol*100)}%"></span><button class="tbtn" onclick="tgh()" aria-label="칸 설명 보기">?</button> <button class="tbtn" onclick="askQuit()" aria-label="게임 나가기">나가기</button></span></div>
-  <div class="pl">${P.map((q,k)=>`<div class="pi${k===cur&&!over?' cur':''}${q.out?' out':''}"><i class="pawn" style="background:${q.c}">${k+1}</i><b>${esc(q.n)}</b><span>${q.out?'파산':q.m+'만'}</span></div>`).join('')}</div>
-  <div class="msg">${esc(L[L.length-1])}</div><div class="mid">${mid}</div><div id="act">${act}</div>
-  <div id="log">${L.slice(-4,-1).reverse().map(x=>`<p>${esc(x)}</p>`).join('')}</div></div>`;
-  $('app').innerHTML=`<div class="wrap"><div id="board">${h}</div>${ov}${hp?helpHtml():''}${quitOpen?quitHtml():''}${dg&&mine(cur)?dgHtml():''}${tpHtml()}</div>${chatFab()}`;
-}
-const M=[0,4,10,20,30,40],HC={br:50,lb:50,pk:100,or:100,rd:150,yl:150,gr:200,bl:200},ix=S.map((x,j)=>j);
-const grp=i=>ix.filter(j=>S[j][4]===S[i][4]),mono=i=>grp(i).every(j=>own[j]===own[i]);
-const canB=i=>S[i][1]==='p'&&own[i]>=0&&mono(i)&&bl[i]<5&&grp(i).every(j=>bl[j]>=bl[i])&&P[own[i]].m>=HC[S[i][4]];
-const tr=j=>grp(j).every(k=>!bl[k]);
-function build(i){const p=P[own[i]];p.m-=HC[S[i][4]];bl[i]++;log(`${p.n} ${S[i][0]} ${bl[i]>4?'호텔':'집 '+bl[i]+'채'} 건설`)}
-function bb(j){if(canB(j))build(j);render()}
-function aib(){const p=P[cur];for(let n=0;n<8;n++){const c=ix.filter(j=>own[j]===cur&&canB(j)&&p.m>=HC[S[j][4]]+300);if(!c.length)break;build(c[0])}}
-function auc(i){const o=[];for(let k=1;k<=P.length;k++){const q=(cur+k)%P.length;if(!P[q].out)o.push(q)}au={i,bid:0,hi:-1,o,t:0};st=5;log(`📢 ${S[i][0]} 경매 시작!`);aStep()}
-function aStep(){const a=au;if(!a.o.length||(a.o.length===1&&a.hi===a.o[0]))return aEnd();const k=a.o[a.t%a.o.length],p=P[k];render();
- if(p.ai)setTimeout(()=>{const mx=Math.min(p.m-50,S[a.i][2]*.9|0);mx>=a.bid+10&&k!==a.hi?ab(10+(Math.random()*2|0)*10):ap()},700)}
-function ab(x){const a=au,k=a.o[a.t%a.o.length];a.bid+=x;a.hi=k;a.t++;log(`${P[k].n} ${a.bid}만 입찰`);aStep()}
-function ap(){const a=au,n=a.t%a.o.length,k=a.o[n];a.o.splice(n,1);a.t=n;log(`${P[k].n} 포기`);aStep()}
-function aEnd(){const a=au,w=a.hi;au=null;if(w>=0){P[w].m-=a.bid;own[a.i]=w;log(`🔨 ${P[w].n}님이 ${S[a.i][0]} 낙찰 (${a.bid}만)`)}else log('아무도 사지 않았어요');done()}
-function aview(){const a=au,q=P[a.o[a.t%a.o.length]],s=S[a.i];
- const mid=`<div class='deed'><div class='dband' style='background:${C[s[4]]||'#5b6b67'}'></div><b>📢 ${s[0]} 경매</b><span>현재가 ${a.bid}만${a.hi>=0?' · '+esc(P[a.hi].n):''}</span></div>`;
- const act=q.ai||!mine(a.o[a.t%a.o.length])?`<span>${esc(q.n)}님 고민 중…</span>`:`<button onclick='ab(10)' ${q.m<a.bid+10?'disabled':''}>+10</button><button onclick='ab(50)' ${q.m<a.bid+50?'disabled':''}>+50</button><button class='sec' onclick='ap()'>${esc(q.n)} 포기</button>`;return{mid,act}}
-function dlg(t){dg=t?{t,w:-1,g:[],r:[],c:0,d:0}:null;render()}
-function tk(a,j){const l=a?dg.r:dg.g,n=l.indexOf(j);n<0?l.push(j):l.splice(n,1);render()}
-function no(){log('거절했어요');dlg()}
-function xf(t){const a=cur,b=t.w;t.g.forEach(j=>own[j]=b);t.r.forEach(j=>own[j]=a);P[a].m+=t.d-t.c;P[b].m+=t.c-t.d;log(`🤝 ${P[a].n}↔${P[b].n} 거래 성사`);dlg()}
-function offer(){const w=dg.w,q=P[w],v=l=>l.reduce((s,j)=>s+S[j][2],0);if(P[cur].m<dg.c||q.m<dg.d||!(dg.g.length+dg.r.length+dg.c+dg.d))return;
- if(!q.ai){dg={...dg,t:3};return render()}
- if(v(dg.g)+dg.c>=(v(dg.r)+dg.d)*1.15)xf(dg);else{log(`${q.n}님이 거절했어요`);dlg()}}
-function dgHtml(){const p=P[cur],w=dg.w,nm=l=>l.map(j=>S[j][0]).join(', ')||'없음',bx=l=>`<div class='hp'><div class='hpc'>${l}</div></div>`;
- if(dg.t===1){const l=ix.filter(j=>own[j]===cur&&S[j][1]==='p'&&mono(j));
-  return bx(`<h2>🏗️ 건설</h2>${l.map(j=>`<div class='rw'><b>${S[j][0]}</b> ${bl[j]>4?'호텔':'집 '+bl[j]+'채'} <button ${canB(j)?'':'disabled'} onclick='bb(${j})'>+${HC[S[j][4]]}만</button></div>`).join('')||'<p>같은 색 도시를 모두 가지면 집 4채, 그 뒤 호텔을 지을 수 있어요. 지을수록 통행료가 크게 올라요.</p>'}<button onclick='dlg()'>닫기</button>`)}
- if(dg.t===3){const b=P[w];return bx(`<h2>🤝 ${esc(b.n)}님, 제안이 왔어요</h2><p>${esc(p.n)}님이 줘요: ${nm(dg.g)}${dg.c?' + '+dg.c+'만':''}</p><p>${esc(b.n)}님이 줘요: ${nm(dg.r)}${dg.d?' + '+dg.d+'만':''}</p><div class='rw'><button onclick='xf(tp)'>수락</button><button class='sec' onclick='no()'>거절</button></div>`)}
- const ck=(j,a)=>`<label class='rw'><input type='checkbox' ${(a?dg.r:dg.g).includes(j)?'checked':''} onchange='tk(${a},${j})'> ${S[j][0]} (${S[j][2]}만)</label>`;
- const ls=(o,a)=>ix.filter(j=>own[j]===o&&tr(j)).map(j=>ck(j,a)).join('')||'<p>없음</p>';
- const num=k=>`<div class='rw'>돈 <input type='number' min='0' max='${k==='c'?P[cur].m:P[w].m}' value='${dg[k]}' onchange='dg.${k}=Math.min(${k==='c'?P[cur].m:P[w].m},Math.max(0,+this.value||0));this.value=dg.${k}' style='width:84px'>만 / ${k==='c'?P[cur].m:P[w].m}만 보유</div>`;
- return bx(`<h2>🤝 거래</h2><div class='rw'>${P.map((q,k)=>k).filter(k=>k!==cur&&!P[k].out).map(k=>`<button class='${w===k?'':'sec'}' onclick='dg.w=${k};dg.g=[];dg.r=[];dg.c=0;dg.d=0;render()'>${esc(P[k].n)}</button>`).join('')}</div>${w<0?'':`<h3>내가 주는 것</h3>${ls(cur,0)}${num('c')}<h3>받는 것</h3>${ls(w,1)}${num('d')}<div class='rw'><button onclick='offer()'>제안하기</button></div>`}<button class='sec' onclick='dlg()'>닫기</button>`)}
-const NET={on:0,host:0,me:null,ids:[],R:null,client:null,channel:null,j:[],code:'',msg:'',iv:null,ppH:''},O={};let tp=null,T=0,tradeT=0;
-const mine=k=>!NET.on||NET.ids[k]===NET.me,R0=renderBase,H0=home,B0=begin;
-function saveSupabaseConfig(){
-  const u=($('su')?.value||'').trim(),k=($('sk')?.value||'').trim();
-  if(!u||!k){alert('Project URL과 anon/public key를 모두 입력해 줘.');return}
-  localStorage.setItem('ddb_supabase_url',u);localStorage.setItem('ddb_supabase_key',k);
-  alert('서버 설정을 이 브라우저에 저장했어.');
-}
-function render(){R0();push()}
-begin=function(){if(NET.on&&!NET.host)return;clearTrade();B0()};
-home=function(){
-  if(NET.channel){try{NET.channel.unsubscribe()}catch(e){}}
-  clearTimeout(T);clearInterval(NET.iv);
-  NET.on=0;NET.host=0;NET.R=null;NET.channel=null;NET.client=null;NET.pr=null;NET.j=[];NET.ids=[];
-  clearTrade();const cp=document.getElementById('chatPanel');if(cp)cp.style.display='none';chatOpen=0;H0();
-};
-function push(){
-  if(!NET.on||!NET.host||!NET.channel)return;
-  clearTimeout(T);
-  T=setTimeout(()=>{
-    const payload=P?{P,own,bl,cur,st,over,L:L.slice(-5),dice,au,tp,ids:NET.ids}:{lb:NET.j.map(x=>x.n)};
-    NET.channel.send({type:'broadcast',event:'state',payload}).catch(()=>{});
-  },60);
-}
-function wait(lb){
-  $('app').innerHTML=`<div class='home'><section class='card'><h2>🌐 방 ${esc(NET.code)}</h2><p>참가한 친구: ${(lb||[]).map(esc).join(', ')||'나'}<br>방장이 게임을 시작하길 기다리는 중…</p><p style='font-size:13px;opacity:.75'>이 화면을 닫지 말고 기다려 줘.</p><button class='sec' onclick='home()'>나가기</button></section></div>`;
-}
-function clearTrade(){clearTimeout(tradeT);tp=null;dg=null}
-function tpHtml(){
- if(!tp)return '';
- const a=Number.isInteger(tp.a)?tp.a:cur;
- if(over||!P[a]||P[a].out||cur!==a||!mine(tp.w)){tp=null;return ''}
- const d=dg;dg=tp;const h=dgHtml();dg=d;return h
-}
-function tradeOk(t){
- const a=t&&Number.isInteger(t.a)?t.a:cur;
- if(!t||!P[a]||!P[t.w]||a!==cur||t.w===a||P[t.w].out)return false;
- if(!t.g.every(j=>own[j]===a)||!t.r.every(j=>own[j]===t.w))return false;
- if(!t.g.every(j=>tr(j))||!t.r.every(j=>tr(j)))return false;
- const c=Math.max(0,+t.c||0),d=Math.max(0,+t.d||0);
- if(P[a].m<c||P[t.w].m<d)return false;
- return t.g.length+t.r.length+c+d>0;
-}
-function xf(t){
- if(!tradeOk(t)){log('❌ 거래 제안이 만료됐거나 조건이 바뀌어 취소됐어요');clearTrade();render();return}
- const a=Number.isInteger(t.a)?t.a:cur,b=t.w,c=Math.max(0,+t.c||0),d=Math.max(0,+t.d||0);
- t.g.forEach(j=>own[j]=b);t.r.forEach(j=>own[j]=a);
- P[a].m+=d-c;P[b].m+=c-d;
- log(`🤝 ${P[a].n}↔${P[b].n} 거래 성사`);clearTrade();render();
-}
-function no(){log('거절했어요');clearTrade();render()}
-function offer(){
- const w=dg.w,q=P[w],v=l=>l.reduce((s,j)=>s+S[j][2],0);
- if(!q||w===cur||q.out){log('거래할 상대를 다시 선택해 주세요');return}
- dg.c=Math.max(0,Math.min(P[cur].m,+dg.c||0));
- dg.d=Math.max(0,Math.min(q.m,+dg.d||0));
- if(!(dg.g.length+dg.r.length+dg.c+dg.d)){log('거래할 땅이나 돈을 선택해 주세요');return render()}
- if(!dg.g.every(j=>own[j]===cur)||!dg.r.every(j=>own[j]===w)){log('이미 주인이 바뀐 땅이 있어요');return}
- if(!dg.g.every(j=>tr(j))||!dg.r.every(j=>tr(j))){log('집이나 호텔이 있는 색상 그룹은 거래할 수 없어요');return}
- if(!q.ai){
-   tp={...dg,t:3,a:cur,ts:Date.now()};dg=null;log(`🤝 ${q.n}님에게 거래 제안을 보냈어요 (30초 안에 응답)`);
-   clearTimeout(tradeT);
-   tradeT=setTimeout(()=>{if(tp){clearTrade();log('⏰ 거래 제안이 만료됐어요');render()}},30000);
-   return render()
- }
- if(v(dg.g)+dg.c>=(v(dg.r)+dg.d)*1.15)xf(dg);else{log(`${q.n}님이 거절했어요`);dlg()}
-}
-function nsHtml(){
- if(!NET.on||!NET.host)return NET.msg||'';
- const hs=[...Array(setup.n)].filter((_,k)=>k>0&&!setup.s[k]).length;
- return `방 <b>${esc(NET.code)}</b> 대기 중 · 참가한 친구: ${NET.j.map(x=>esc(x.n)).join(', ')||'아직 없음'} (친구 ${NET.j.length}/${hs}명)<br><button class='go' ${NET.j.length<hs?'disabled':''} onclick='goOn()'>온라인 게임 시작</button>`;
-}
-function goOn(){
- const hs=[...Array(setup.n)].map((_,k)=>k).filter(k=>k>0&&!setup.s[k]);
- if(NET.j.length<hs.length)return;
- setup.s[0]=0;NET.ids=[NET.me,null,null,null];
- hs.forEach((k,i)=>{NET.ids[k]=NET.j[i].id;setup.names[k]=NET.j[i].n});
- begin();
-}
-function updatePresence(){
- if(!NET.channel||!NET.host)return;
- const state=NET.channel.presenceState(),arr=[];
- Object.entries(state).forEach(([id,items])=>{
-   const item=items&&items[0];if(item&&!item.host)arr.push({id,n:String(item.name||'친구').slice(0,8)});
- });
- NET.j=arr;
- if($('ns'))$('ns').innerHTML=nsHtml();
- push();
-}
-async function net(host){
- const code=($('rc').value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,12);
- NET.code=code;
- const out=t=>{NET.msg=t;if($('ns'))$('ns').textContent=t};
- if(!code)return out('방 코드를 영문·숫자로 입력해 줘.');
- const url=localStorage.getItem('ddb_supabase_url'),key=localStorage.getItem('ddb_supabase_key');
- if(!url||!key)return out('먼저 “최초 1회 온라인 서버 연결 설정”에서 Supabase URL과 anon/public key를 저장해 줘.');
- if(!window.supabase?.createClient)return out('온라인 라이브러리를 불러오지 못했어. 인터넷 연결을 확인해 줘.');
- try{
-   if(NET.channel){try{await NET.channel.unsubscribe()}catch(e){}}
-   clearInterval(NET.iv);
-   NET.client=window.supabase.createClient(url,key);
-   NET.host=host?1:0;NET.on=1;NET.me='p'+crypto.randomUUID();NET.j=[];
-   const name=(setup.names[0]||'친구').trim().slice(0,8)||'친구';
-   NET.channel=NET.client.channel('city-tycoon-'+code,{config:{broadcast:{self:false},presence:{key:NET.me}}});
-   NET.channel.on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.t)addChat({n:String(payload.n||'친구').slice(0,12),t:String(payload.t).slice(0,120),c:payload.c||'#888',me:false})});
-   NET.channel.on('broadcast',{event:'state'},({payload})=>{
-     if(NET.host)return;
-     const d=payload||{};
-     if(!d.P){wait(d.lb||[]);return}
-     P=d.P;own=d.own;bl=d.bl;cur=d.cur;st=d.st;over=d.over;L=d.L;dice=d.dice;au=d.au;tp=d.tp;NET.ids=d.ids||[];
-     R0();
-   });
-   NET.channel.on('broadcast',{event:'action'},({payload})=>{
-     if(!NET.host||!P)return;
-     const d=payload||{},f=d.f,k=NET.ids.indexOf(d.id),x=d.x||[],bk=au&&au.o[au.t%au.o.length];
-     if(k<0||!O[f])return;
-     if(f==='ab'||f==='ap'){if(st!==5||k!==bk||(f==='ab'&&x[0]!==10&&x[0]!==50))return}
-     else if(f==='xf'||f==='no'){if(!tp||k!==tp.w)return}
-     else if(k!==cur||st===5||((f==='bb'||f==='offer')&&st!==0))return;
-     if(f==='offer'){
-       const g=d.dg||{};
-       if(!P[g.w]||!(g.g||[]).every(j=>own[j]===cur&&tr(j))||!(g.r||[]).every(j=>own[j]===g.w&&tr(j)))return;
-       dg={...g,t:2,c:+g.c||0,d:+g.d||0};O.offer();if(dg&&dg.t===2)dg=null;render();
-     }else if(f==='xf')O.xf(tp);
-     else O[f](...x);
-   });
-   NET.channel.on('broadcast',{event:'quit'},({payload})=>{
-     if(!NET.host||!P)return;
-     const k=NET.ids.indexOf(payload&&payload.id);
-     if(k>0)forfeit(k,'나감');
-   });
-   NET.channel.on('presence',{event:'sync'},()=>{if(NET.host)updatePresence()});
-   NET.channel.subscribe(async status=>{
-     if(status==='SUBSCRIBED'){
-       await NET.channel.track({name,host:!!host,joined:Date.now()});
-       if(host){
-         $('ns').innerHTML=nsHtml();
-         push();
-       }else{
-         wait();
-         NET.iv=setInterval(()=>NET.channel?.send({type:'broadcast',event:'ping',payload:{}}),15000);
-       }
-     }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
-       out('방 서버 연결에 실패했어. URL/key와 Supabase Realtime 설정을 확인해 줘.');
-       NET.on=0;
-     }
-   });
- }catch(e){
-   console.error(e);NET.on=0;out('연결 오류: '+(e.message||'Supabase 설정을 확인해 줘.'));
- }
-}
-['roll','hb','ab','ap','bb','offer','xf','no'].forEach(f=>{
- O[f]=window[f];
- window[f]=(...x)=>{
-   if(NET.on&&!NET.host){
-     const payload={f,x:f==='xf'?[]:x,id:NET.me,dg:f==='offer'?dg:0};
-     NET.channel?.send({type:'broadcast',event:'action',payload}).catch(()=>{});
-     if(f==='offer'||f==='no'||f==='xf'){dg=null;if(f!=='offer'){tp=null;clearTimeout(tradeT)}R0()}
-     return;
-   }
-   return O[f](...x);
- };
-});
-
-
-/* ---- 채팅 ---- */
-let CHAT=[],chatOpen=0,chatUnread=0;
-function chatFab(){
-  return `<button class="chatFab" onclick="toggleChat()" aria-label="채팅 열기">💬<span class="cbadge${chatUnread?' on':''}" id="chatBadge">${chatUnread>9?'9+':chatUnread}</span></button>`;
-}
-function ensureChatPanel(){
-  if(document.getElementById('chatPanel'))return;
-  const d=document.createElement('div');
-  d.id='chatPanel';d.className='chatPanel';
-  d.innerHTML=`<div class="chatHead"><span>💬 게임 채팅</span><button onclick="toggleChat()" aria-label="채팅 닫기">✕</button></div><div class="chatLog" id="chatLog"></div><form class="chatForm" onsubmit="return sendChat(event)"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="메시지를 입력하세요"><button type="submit">전송</button></form>`;
-  document.body.appendChild(d);
-}
-function toggleChat(){
-  if(!P)return;
-  chatOpen=!chatOpen;
-  ensureChatPanel();
-  const p=document.getElementById('chatPanel');
-  p.style.display=chatOpen?'flex':'none';
-  if(chatOpen){chatUnread=0;renderChat();const b=document.getElementById('chatBadge');if(b)b.classList.remove('on');setTimeout(()=>document.getElementById('chatInput')?.focus(),40)}
-}
-function myChatName(){
-  if(NET.on&&P){const k=NET.ids.indexOf(NET.me);if(k>=0&&P[k])return P[k].n}
-  return P?P[cur].n:'나';
-}
-function myChatColor(){
-  if(NET.on&&P){const k=NET.ids.indexOf(NET.me);if(k>=0&&P[k])return P[k].c}
-  return P?P[cur].c:'#888';
-}
-function renderChat(){
-  const el=document.getElementById('chatLog');if(!el)return;
-  el.innerHTML=CHAT.length?CHAT.map(m=>`<div class="cm${m.me?' me':''}"><span class="cw" style="color:${m.c}">${esc(m.n)}</span>${esc(m.t)}</div>`).join(''):'<div class="chatEmpty">아직 메시지가 없어요.<br>첫 인사를 건네 보세요!</div>';
-  el.scrollTop=el.scrollHeight;
-}
-function addChat(m){
-  CHAT.push(m);if(CHAT.length>120)CHAT=CHAT.slice(-120);
-  if(chatOpen)renderChat();
-  else{chatUnread++;const b=document.getElementById('chatBadge');if(b){b.textContent=chatUnread>9?'9+':chatUnread;b.classList.add('on')}}
-  if(soundOn&&m.me===false)SFX.click();
-}
-function sendChat(e){
-  if(e)e.preventDefault();
-  const inp=document.getElementById('chatInput');if(!inp)return false;
-  const t=inp.value.trim().slice(0,120);if(!t)return false;
-  const m={n:myChatName(),t,c:myChatColor(),me:true};
-  addChat(m);
-  if(NET.on&&NET.channel)NET.channel.send({type:'broadcast',event:'chat',payload:{n:m.n,t:m.t,c:m.c}}).catch(()=>{});
-  inp.value='';inp.focus();return false;
-}
-
-/* ---- 사운드 엔진 (외부 파일 없이 Web Audio로 생성) ---- */
-let AC=null,MG=null,SG=null,BG=null,musicTimer=null,musicStep=0;
-let soundOn=localStorage.getItem('ddb_sound')!=='0';
-let masterVol=(()=>{const v=parseFloat(localStorage.getItem('ddb_volume'));return isNaN(v)?.7:Math.max(0,Math.min(1,v/100))})();
-function audioCtx(){
-  if(!AC){
-    const Ctx=window.AudioContext||window.webkitAudioContext;
-    if(!Ctx)return null;
-    AC=new Ctx();
-    MG=AC.createGain();MG.gain.value=soundOn?masterVol:0;MG.connect(AC.destination);
-    SG=AC.createGain();SG.gain.value=.5;SG.connect(MG);
-    BG=AC.createGain();BG.gain.value=.16;BG.connect(MG);
-  }
-  if(AC.state==='suspended')AC.resume();
-  return AC;
-}
-function tone(freq,dur,type='sine',vol=.3,delay=0,slideTo){
-  const c=audioCtx();if(!c||!soundOn)return;
-  const t0=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
-  o.type=type;o.frequency.setValueAtTime(freq,t0);
-  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
-  g.gain.setValueAtTime(0,t0);
-  g.gain.linearRampToValueAtTime(vol,t0+.012);
-  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  o.connect(g);g.connect(SG);o.start(t0);o.stop(t0+dur+.02);
-}
-function noise(dur=.08,vol=.18,delay=0){
-  const c=audioCtx();if(!c||!soundOn)return;
-  const n=Math.floor(c.sampleRate*dur),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
-  const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;
-  g.gain.value=vol;src.connect(g);g.connect(SG);src.start(c.currentTime+delay);
-}
-const SFX={
-  click:()=>tone(660,.07,'triangle',.18),
-  dice:()=>{for(let i=0;i<6;i++)noise(.035,.12,i*.06)},
-  move:()=>tone(420,.045,'square',.07),
-  buy:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.22,i*.07))},
-  rent:()=>{tone(520,.16,'sawtooth',.14);tone(390,.18,'sawtooth',.14,.13);tone(260,.24,'sawtooth',.14,.28)},
-  coin:()=>{tone(988,.09,'square',.14);tone(1319,.16,'square',.12,.08)},
-  chance:()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,.1,'sine',.12,i*.05))},
-  build:()=>{for(let i=0;i<4;i++){noise(.03,.1,i*.05);tone(300+i*70,.05,'square',.08,i*.05)}},
-  jail:()=>{tone(180,.5,'sawtooth',.18,0,90);noise(.25,.08)},
-  trade:()=>{tone(600,.1,'triangle',.16);tone(800,.14,'triangle',.16,.1)},
-  auction:()=>{tone(740,.12,'square',.14);tone(880,.12,'square',.14,.14);tone(740,.12,'square',.14,.28)},
-  bankrupt:()=>{[440,370,294,220].forEach((f,i)=>tone(f,.28,'sawtooth',.18,i*.16))},
-  win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.2,i*.12))}
-};
-const MUSIC=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
-function startMusic(){
-  if(musicTimer||!soundOn)return;
-  const c=audioCtx();if(!c)return;
-  const play=()=>{
-    if(!soundOn)return;
-    const bar=MUSIC[Math.floor(musicStep/8)%MUSIC.length],n=musicStep%8;
-    const arp=[0,1,2,1,0,2,1,2];
-    const f=bar[arp[n]]*(n===7?2:1);
-    const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
-    o.type='sine';o.frequency.value=f;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.02);
-    g.gain.exponentialRampToValueAtTime(.0001,t+.42);
-    o.connect(g);g.connect(BG);o.start(t);o.stop(t+.45);
-    if(n===0||n===4){
-      const b=c.createOscillator(),bg=c.createGain();
-      b.type='triangle';b.frequency.value=bar[0]/2;
-      bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.07,t+.03);
-      bg.gain.exponentialRampToValueAtTime(.0001,t+1.1);
-      b.connect(bg);bg.connect(BG);b.start(t);b.stop(t+1.15);
+function createClient(url,key){
+  const base=url.replace(/\/$/,'')+'/rest/v1';
+  const common={'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json'};
+  async function request(path,opt={}){
+    let res;
+    try{
+      res=await fetch(base+path,{...opt,headers:{...common,...(opt.headers||{})}});
+    }catch(e){
+      return {data:null,error:{message:'네트워크 오류: '+e.message,code:'NETWORK'}};
     }
-    musicStep++;
+    const text=await res.text();
+    let data=null;
+    try{ data=text?JSON.parse(text):null; }catch{ data=text; }
+    if(!res.ok){
+      const message=(data&&(data.message||data.hint||data.details))||text||('HTTP '+res.status);
+      return {data:null,error:{message,code:data&&data.code,details:data}};
+    }
+    return {data,error:null};
+  }
+  class Query{
+    constructor(table){this.table=table;this.method='GET';this.cols='*';this.filters=[];this.body=null;this.singleMode=false;this.orderBy=null;this.max=null;}
+    select(cols='*'){this.method='GET';this.cols=cols;return this;}
+    eq(col,val){this.filters.push(encodeURIComponent(col)+'=eq.'+encodeURIComponent(val));return this;}
+    order(col,o={}){this.orderBy='order='+encodeURIComponent(col)+'.'+(o.ascending===false?'desc':'asc');return this;}
+    limit(n){this.max=n;return this;}
+    update(values){this.method='PATCH';this.body=values;return this;}
+    delete(){this.method='DELETE';return this;}
+    maybeSingle(){this.singleMode=true;return this;}
+    single(){this.singleMode=true;return this;}
+    then(resolve,reject){return this.execute().then(resolve,reject);}
+    async execute(){
+      const qs=[];
+      if(this.method==='GET') qs.push('select='+encodeURIComponent(this.cols));
+      qs.push(...this.filters);
+      if(this.orderBy) qs.push(this.orderBy);
+      if(this.max) qs.push('limit='+this.max);
+      const path='/'+this.table+(qs.length?'?'+qs.join('&'):'');
+      const opt={method:this.method};
+      if(this.body) opt.body=JSON.stringify(this.body);
+      if(this.method==='PATCH'||this.method==='DELETE') opt.headers={'Prefer':'return=representation'};
+      const res=await request(path,opt);
+      if(res.error) return res;
+      let data=res.data;
+      if(this.singleMode) data=Array.isArray(data)?(data[0]??null):data;
+      return {data,error:null};
+    }
+  }
+  function from(table){return new Query(table);}
+  function rpc(fn,args){return request('/rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})});}
+  function channel(name){
+    let timer=null;
+    const ch={
+      on(){return ch;},
+      subscribe(cb){
+        if(name.startsWith('lobby-db')){
+          timer=setInterval(()=>{ if(typeof refreshPlayers==='function') refreshPlayers(); if(typeof refreshRoom==='function') refreshRoom(); },1500);
+        }
+        if(name.startsWith('presence')) onlineIds=new Set(players.map(p=>p.id));
+        if(cb) setTimeout(()=>cb('SUBSCRIBED'),0);
+        return ch;
+      },
+      presenceState(){return {};},
+      track(){return Promise.resolve();},
+      unsubscribe(){if(timer)clearInterval(timer);}
+    };
+    return ch;
+  }
+  function removeChannel(ch){if(ch&&ch.unsubscribe)ch.unsubscribe();}
+  return {from,rpc,channel,removeChannel};
+}
+</script>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const DEFAULT_SB_URL = 'https://bgblchabzgziybtfvaev.supabase.co';
+const DEFAULT_SB_KEY = 'sb_publishable_xU415z5ts9BH0unW7siBZg_j9VA0QUo';
+const app = $('app');
+const PLAYER_KEY = 'bm_player_id';
+const NICK_KEY = 'bm_nickname';
+const SB_URL_KEY = 'bm_sb_url';
+const SB_KEY_KEY = 'bm_sb_key';
+
+const getPlayerId = () => {
+  let id = localStorage.getItem(PLAYER_KEY);
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem(PLAYER_KEY, id); }
+  return id;
+};
+const playerId = getPlayerId();
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (v) => new Intl.NumberFormat('ko-KR').format(Number(v) || 0) + '원';
+const makeCode = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+};
+
+const BOARD = [
+  {i:0,n:'출발',s:'출발',t:'start'}, {i:1,n:'타이베이',s:'타이베이',t:'city',p:5,g:1},
+  {i:2,n:'황금열쇠',s:'황금',t:'gold'}, {i:3,n:'베이징',s:'베이징',t:'city',p:8,g:1},
+  {i:4,n:'마닐라',s:'마닐라',t:'city',p:8,g:1}, {i:5,n:'제주도',s:'제주',t:'special',p:20,toll:30},
+  {i:6,n:'싱가포르',s:'싱가포르',t:'city',p:10,g:1}, {i:7,n:'황금열쇠',s:'황금',t:'gold'},
+  {i:8,n:'카이로',s:'카이로',t:'city',p:10,g:1}, {i:9,n:'이스탄불',s:'이스탄불',t:'city',p:12,g:1},
+  {i:10,n:'무인도',s:'무인도',t:'island'}, {i:11,n:'아테네',s:'아테네',t:'city',p:14,g:2},
+  {i:12,n:'황금열쇠',s:'황금',t:'gold'}, {i:13,n:'코펜하겐',s:'코펜하겐',t:'city',p:16,g:2},
+  {i:14,n:'스톡홀름',s:'스톡홀름',t:'city',p:16,g:2}, {i:15,n:'콩코드 여객기',s:'콩코드',t:'special',p:20,toll:30},
+  {i:16,n:'베른',s:'베른',t:'city',p:18,g:2}, {i:17,n:'황금열쇠',s:'황금',t:'gold'},
+  {i:18,n:'베를린',s:'베를린',t:'city',p:18,g:2}, {i:19,n:'오타와',s:'오타와',t:'city',p:20,g:2},
+  {i:20,n:'사회복지기금 접수처',s:'복지 접수',t:'fund_office'}, {i:21,n:'부에노스아이레스',s:'부에노스',t:'city',p:22,g:3},
+  {i:22,n:'황금열쇠',s:'황금',t:'gold'}, {i:23,n:'상파울루',s:'상파울루',t:'city',p:24,g:3},
+  {i:24,n:'시드니',s:'시드니',t:'city',p:24,g:3}, {i:25,n:'부산',s:'부산',t:'special',p:50,toll:60},
+  {i:26,n:'하와이',s:'하와이',t:'city',p:26,g:3}, {i:27,n:'리스본',s:'리스본',t:'city',p:26,g:3},
+  {i:28,n:'퀸 엘리자베스호',s:'퀸호',t:'special',p:30,toll:25}, {i:29,n:'마드리드',s:'마드리드',t:'city',p:28,g:3},
+  {i:30,n:'우주여행',s:'우주여행',t:'space'}, {i:31,n:'도쿄',s:'도쿄',t:'city',p:30,g:4},
+  {i:32,n:'컬럼비아호',s:'컬럼비아',t:'special',p:45,toll:40}, {i:33,n:'파리',s:'파리',t:'city',p:32,g:4},
+  {i:34,n:'로마',s:'로마',t:'city',p:32,g:4}, {i:35,n:'황금열쇠',s:'황금',t:'gold'},
+  {i:36,n:'런던',s:'런던',t:'city',p:35,g:4}, {i:37,n:'뉴욕',s:'뉴욕',t:'city',p:35,g:4},
+  {i:38,n:'사회복지기금',s:'복지기금',t:'fund'}, {i:39,n:'서울',s:'서울',t:'special',p:100,toll:200}
+];
+const COLORS = ['#ff9fb4','#9fc9ff','#83dcc2','#ffd57e'];
+function cellPos(i){
+  if(i<=10) return [11,11-i];
+  if(i<=20) return [21-i,1];
+  if(i<=30) return [1,i-19];
+  return [i-29,11];
+}
+
+let sb = null;
+let currentCode = '';
+let room = null;
+let players = [];
+let onlineIds = new Set();
+let dbChannel = null;
+let presenceChannel = null;
+let busy = false;
+let localMessage = '';
+let rolling = false;
+let lastLanded = null;
+
+function cleanupChannels(){
+  if(dbChannel){ sb.removeChannel(dbChannel); dbChannel=null; }
+  if(presenceChannel){ sb.removeChannel(presenceChannel); presenceChannel=null; }
+  onlineIds = new Set();
+}
+
+function renderConfig(){
+  app.innerHTML = `<main class="center-screen"><section class="panel narrow">
+    <p class="eyebrow">SUPABASE SETUP</p><h2>연결 설정</h2>
+    <p class="muted">Supabase 프로젝트의 URL과 anon key를 입력하세요. 이 브라우저에만 저장됩니다.</p>
+    <label class="field"><span>Project URL</span><input id="sb-url" placeholder="https://xxxx.supabase.co" value="${esc(localStorage.getItem(SB_URL_KEY)||'')}"></label>
+    <label class="field"><span>Anon key</span><input id="sb-key" type="password" placeholder="eyJhbGciOi..." value="${esc(localStorage.getItem(SB_KEY_KEY)||'')}"></label>
+    <p id="err" class="error"></p>
+    <button class="primary" id="save-config">저장하고 시작</button>
+  </section></main>`;
+  $('save-config').onclick = () => {
+    const u=$('sb-url').value.trim(), k=$('sb-key').value.trim();
+    if(!u||!k) return $('err').textContent='URL과 anon key를 모두 입력해 주세요.';
+    localStorage.setItem(SB_URL_KEY,u); localStorage.setItem(SB_KEY_KEY,k);
+    location.reload();
   };
-  play();musicTimer=setInterval(play,320);
 }
-function stopMusic(){clearInterval(musicTimer);musicTimer=null}
-function setVolume(v){
-  masterVol=Math.max(0,Math.min(1,(parseFloat(v)||0)/100));
-  localStorage.setItem('ddb_volume',String(Math.round(masterVol*100)));
-  if(MG)MG.gain.value=soundOn?masterVol:0;
-  const i=document.getElementById('volRange');
-  if(i)i.title='볼륨 '+Math.round(masterVol*100)+'%';
-  audioCtx();
-}
-function toggleSound(){
-  soundOn=!soundOn;localStorage.setItem('ddb_sound',soundOn?'1':'0');
-  if(MG)MG.gain.value=soundOn?masterVol:0;
-  const b=document.getElementById('sndBtn');
-  if(b){b.textContent=soundOn?'🔊':'🔇';b.classList.toggle('on',soundOn)}
-  if(soundOn){audioCtx();startMusic();SFX.click()}
-  else stopMusic();
-}
-function sfxFromText(t){
-  if(!soundOn)return;
-  if(/파산/.test(t))SFX.bankrupt();
-  else if(/승리/.test(t))SFX.win();
-  else if(/감옥/.test(t))SFX.jail();
-  else if(/통행료/.test(t))SFX.rent();
-  else if(/구입|낙찰/.test(t))SFX.buy();
-  else if(/건설/.test(t))SFX.build();
-  else if(/거래 성사/.test(t))SFX.trade();
-  else if(/경매 시작/.test(t))SFX.auction();
-  else if(/찬스|❓/.test(t))SFX.chance();
-  else if(/출발점 통과|월급|보너스|당첨|지원금|환급/.test(t))SFX.coin();
-}
-const _log=log;
-log=function(t){_log(t);sfxFromText(t)};
-const _roll=roll;
-roll=function(){SFX.dice();return _roll()};
 
-/* ---- 게임 도중 나가기 ---- */
-let quitOpen=0;
-function forfeit(k,why='나감'){
-  if(!P||k<0||!P[k]||P[k].out)return;
-  const p=P[k];p.out=1;
-  own.forEach((o,j)=>{if(o===k){own[j]=-1;bl[j]=0}});
-  if(tp&&(tp.a===k||tp.w===k))clearTrade();
-  if(dg&&(dg.w===k||cur===k))dg=null;
-  log(`💥 ${p.n} 파산! (${why})`);
-  const alive=P.filter(x=>!x.out);
-  if(alive.length<=1){over=1;log(`🏆 ${alive[0]?alive[0].n:''} 승리!`);return render()}
-  if(k===cur){
-    au=null;st=0;extraRoll=0;
-    do{cur=(cur+1)%P.length}while(P[cur].out);
-    return turn();
+function renderHome(){
+  const nick = esc(localStorage.getItem(NICK_KEY)||'');
+  app.innerHTML = `<main class="home">
+    <section class="hero"><div class="logo-mark">BM</div><p class="eyebrow">ONLINE BOARD GAME</p>
+      <h1>블루마블<br>온라인</h1><p class="hero-copy">멀리 있어도 같은 판에서 만나요.<br>방을 만들고 친구를 초대하세요.</p></section>
+    <section class="panel home-panel">
+      <label class="field"><span>닉네임</span><input id="nickname" maxlength="12" placeholder="예: 민수" value="${nick}"></label>
+      <button class="primary" id="create">방 만들기</button>
+      <div class="divider"><span>또는</span></div>
+      <div class="join-row"><input class="code-input" id="code" maxlength="6" placeholder="방 코드 6자리"><button class="secondary" id="join">입장</button></div>
+      <p id="err" class="error"></p><p class="hint">2~4명이 함께 플레이할 수 있습니다.</p>
+    </section></main>`;
+  $('create').onclick = createRoom;
+  $('join').onclick = joinRoom;
+  $('code').onkeydown = e => { if(e.key==='Enter') joinRoom(); };
+  $('code').oninput = e => e.target.value = e.target.value.toUpperCase();
+}
+
+async function createRoom(){
+  const nickname=$('nickname').value.trim();
+  if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
+  localStorage.setItem(NICK_KEY,nickname); busy=true;
+  try{
+    for(let i=0;i<6;i++){
+      const code=makeCode();
+      const {error}=await sb.rpc('create_room',{p_code:code,p_player_id:playerId,p_nickname:nickname});
+      if(!error){ enterRoom(code); return; }
+      if(!error.message.toLowerCase().includes('duplicate')) throw error;
+    }
+    throw new Error('방 코드를 만들지 못했습니다.');
+  }catch(e){ $('err').textContent=e.message||'방을 만들지 못했습니다.'; }
+  finally{ busy=false; }
+}
+
+async function joinRoom(){
+  const nickname=$('nickname').value.trim();
+  const code=$('code').value.trim().toUpperCase();
+  if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
+  if(!/^[A-Z0-9]{6}$/.test(code)) return $('err').textContent='6자리 방 코드를 입력해 주세요.';
+  localStorage.setItem(NICK_KEY,nickname);
+  const {error}=await sb.rpc('join_room',{p_code:code,p_player_id:playerId,p_nickname:nickname});
+  if(error){
+    if(error.message.includes('ROOM_FULL')) $('err').textContent='방이 가득 찼습니다.';
+    else if(error.message.includes('ROOM_NOT_FOUND')) $('err').textContent='방을 찾을 수 없거나 이미 시작된 방입니다.';
+    else $('err').textContent='방에 입장하지 못했습니다.';
+    return;
   }
-  render();
+  enterRoom(code);
 }
-function quitHtml(){
-  return `<div class="quit" role="dialog" aria-modal="true" aria-label="게임 나가기 확인"><div class="qc"><h2>게임을 나갈까요?</h2><p>${NET.on&&P?'나가면 파산 처리되고, 남은 친구들이 게임을 계속해요.':'지금 나가면 이번 판의 진행 상황은 사라져요.'}</p><div class="rw"><button onclick="doQuit()">나가기</button><button class="sec" onclick="closeQuit()">계속 하기</button></div></div></div>`;
+
+function enterRoom(code){
+  currentCode=code.toUpperCase();
+  const u=new URL(location.href); u.searchParams.set('room',currentCode);
+  history.pushState({},'',u);
+  loadRoom();
 }
-function askQuit(){quitOpen=1;SFX.click();render()}
-function closeQuit(){quitOpen=0;SFX.click();render()}
-async function doQuit(){
-  quitOpen=0;const cp=document.getElementById('chatPanel');if(cp)cp.style.display='none';chatOpen=0;
-  if(NET.on&&!NET.host&&NET.channel&&P){
-    try{await NET.channel.send({type:'broadcast',event:'quit',payload:{id:NET.me}})}catch(e){}
-    await new Promise(r=>setTimeout(r,150));
+
+function leaveHome(){
+  cleanupChannels(); room=null; players=[]; currentCode=''; localMessage='';
+  const u=new URL(location.href); u.searchParams.delete('room'); history.pushState({},'',u);
+  renderHome();
+}
+
+async function loadRoom(){
+  if(!currentCode){ renderHome(); return; }
+  app.innerHTML='<main class="center-screen"><div class="spinner"></div></main>';
+  cleanupChannels();
+  const {data:r,error:re}=await sb.from('rooms').select('*').eq('code',currentCode).maybeSingle();
+  if(re||!r){ app.innerHTML=`<main class="center-screen"><section class="panel narrow"><h2>방을 찾을 수 없어요</h2><p class="error">${esc(re?.message||'방이 없거나 삭제되었습니다.')}</p><button class="primary" id="home">홈으로</button></section></main>`; $('home').onclick=leaveHome; return; }
+  room=r;
+  await refreshPlayers(false);
+  subscribeRoom();
+  subscribePresence();
+  renderApp();
+}
+
+async function refreshPlayers(shouldRender=true){
+  if(!room) return;
+  const {data}=await sb.from('players').select('*').eq('room_id',room.id).order('created_at',{ascending:true});
+  players=data||[];
+  if(shouldRender) renderApp();
+}
+
+function subscribeRoom(){
+  if(!room) return;
+  dbChannel=sb.channel('lobby-db:'+room.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'players',filter:`room_id=eq.${room.id}`},()=>refreshPlayers())
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`id=eq.${room.id}`},payload=>{ room=payload.new; renderApp(); })
+    .subscribe();
+}
+
+function subscribePresence(){
+  if(!room) return;
+  presenceChannel=sb.channel('presence:'+room.code,{config:{presence:{key:playerId}}});
+  presenceChannel.on('presence',{event:'sync'},()=>{
+    const state=presenceChannel.presenceState()||{};
+    onlineIds=new Set(Object.values(state).flat().map(x=>x.player_id));
+    renderApp();
+  }).subscribe(async status=>{
+    if(status==='SUBSCRIBED') await presenceChannel.track({player_id:playerId});
+  });
+}
+
+function renderApp(){
+  if(!room){ renderHome(); return; }
+  const me=players.find(p=>p.id===playerId);
+  if(room.status==='playing' && me) renderGame(me);
+  else renderLobby(me);
+}
+
+function renderLobby(me){
+  if(!me){
+    app.innerHTML=`<main class="center-screen"><section class="panel narrow">
+      <p class="eyebrow">ROOM ${esc(room.code)}</p><h2>대기방에 참여하기</h2>
+      <p class="muted">친구가 만든 방입니다. 닉네임을 정해 주세요.</p>
+      <label class="field"><span>닉네임</span><input id="join-nick" maxlength="12" value="${esc(localStorage.getItem(NICK_KEY)||'')}"></label>
+      <p id="err" class="error"></p><button class="primary" id="join-room">참여하기</button>
+      <button class="ghost" id="home">홈으로</button></section></main>`;
+    $('join-room').onclick=async()=>{
+      const nickname=$('join-nick').value.trim();
+      if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
+      const {error}=await sb.rpc('join_room',{p_code:room.code,p_player_id:playerId,p_nickname:nickname});
+      if(error){ $('err').textContent=error.message.includes('ROOM_FULL')?'방이 가득 찼습니다.':'참여하지 못했습니다.'; return; }
+      localStorage.setItem(NICK_KEY,nickname); await refreshPlayers();
+    };
+    $('home').onclick=leaveHome; return;
   }
-  if(NET.channel){try{NET.channel.unsubscribe()}catch(e){}}
-  clearTimeout(T);clearInterval(NET.iv);
-  NET.on=0;NET.host=0;NET.R=null;NET.channel=null;NET.client=null;NET.ids=[];NET.j=[];
-  home();
+  const allReady=players.length>=2 && players.every(p=>p.is_ready);
+  const cards=players.map((p,idx)=>`<article class="player-card ${p.is_ready?'ready':''}">
+    <div class="avatar">${esc(p.nickname.slice(0,1).toUpperCase())}</div>
+    <div class="player-info"><div class="name-row"><strong>${esc(p.nickname)}</strong>${p.is_host?'<span class="badge">방장</span>':''}</div>
+    <span class="status ${onlineIds.has(p.id)?'online':''}">${onlineIds.has(p.id)?'접속 중':'오프라인'}</span></div>
+    <div class="seat">${idx+1}</div><span class="ready-tag ${p.is_ready?'on':''}">${p.is_ready?'준비 완료':'대기'}</span></article>`).join('');
+  const empties=Array.from({length:Math.max(0,(room.max_players||4)-players.length)},()=>`<article class="player-card empty"><div class="avatar">+</div><div class="player-info"><strong>빈 자리</strong><span class="status">친구를 기다리는 중</span></div></article>`).join('');
+  app.innerHTML=`<main class="lobby">
+    <header class="lobby-head"><button class="ghost small" id="leave">← 나가기</button><div><p class="eyebrow">WAITING ROOM</p><h1>대기방</h1></div><button class="secondary small" id="copy">초대 링크</button></header>
+    <section class="room-code-card"><span>방 코드</span><strong>${esc(room.code)}</strong><p>친구에게 코드를 알려주거나 초대 링크를 보내세요.</p></section>
+    <section class="player-grid">${cards}${empties}</section>
+    <p id="err" class="error center"></p>
+    <footer class="lobby-actions"><button class="ready-button ${me.is_ready?'cancel':''}" id="ready">${me.is_ready?'준비 취소':'준비하기'}</button>
+    ${me.is_host?`<button class="primary start" id="start" ${(!allReady||busy)?'disabled':''}>게임 시작</button>`:''}</footer></main>`;
+  $('leave').onclick=leaveRoom;
+  $('copy').onclick=async()=>{ const url=`${location.origin}${location.pathname}?room=${room.code}`; await navigator.clipboard.writeText(url); $('copy').textContent='복사됨!'; setTimeout(()=>{const b=$('copy'); if(b)b.textContent='초대 링크';},1600); };
+  $('ready').onclick=async()=>{ busy=true; await sb.from('players').update({is_ready:!me.is_ready}).eq('id',me.id); busy=false; };
+  if($('start')) $('start').onclick=async()=>{
+    busy=true; $('err').textContent='';
+    const {error}=await sb.rpc('start_game',{p_room_id:room.id,p_player_id:playerId});
+    busy=false;
+    if(error){ $('err').textContent=error.message.includes('NOT_ALL_READY')?'모든 참가자가 준비해야 합니다.':'게임을 시작하지 못했습니다.'; }
+  };
 }
 
-/* 첫 터치/클릭에 배경음악 시작 (브라우저 자동재생 정책) */
-function unlockAudio(){
-  audioCtx();
-  const b=document.getElementById('sndBtn');
-  if(b){b.textContent=soundOn?'🔊':'🔇';b.classList.toggle('on',soundOn)}
-  if(soundOn)startMusic();
-  document.removeEventListener('pointerdown',unlockAudio);
-  document.removeEventListener('keydown',unlockAudio);
+function renderGame(me){
+  const current=players.find(p=>p.id===room.current_turn);
+  const isMyTurn=room.current_turn===playerId;
+  const dice=(room.dice_1&&room.dice_2)?room.dice_1+room.dice_2:null;
+  const myColor=COLORS[(me.turn_order||1)-1]||COLORS[0];
+  const currentColor=COLORS[(current?.turn_order||1)-1]||COLORS[0];
+
+  const cells=BOARD.map(sp=>{
+    const [row,col]=cellPos(sp.i);
+    const here=players.filter(p=>p.position===sp.i);
+    const corner=[0,10,20,30].includes(sp.i);
+    const isHere=room.current_turn && here.some(p=>p.id===room.current_turn);
+    const tokens=here.map(p=>{
+      const c=COLORS[(p.turn_order||1)-1]||COLORS[0];
+      return `<span class="token ${p.id===room.current_turn?'active':''}" style="background:${c}" title="${esc(p.nickname)}">${esc(p.nickname.slice(0,1))}</span>`;
+    }).join('');
+    return `<div class="space ${sp.t} ${sp.g?'group-'+sp.g:''} ${corner?'corner':''} ${isHere?'here':''} ${lastLanded===sp.i?'landed':''}" style="grid-row:${row};grid-column:${col}">
+      <span class="space-name">${esc(sp.s)}</span>${sp.p!=null?`<span class="space-price">${sp.p}만</span>`:''}<div class="tokens">${tokens}</div></div>`;
+  }).join('');
+
+  const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
+    <span class="player-dot" style="background:${COLORS[(p.turn_order||1)-1]||COLORS[0]}">${esc(p.nickname.slice(0,1))}</span>
+    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}</strong><span>${money(p.cash)} · ${esc(BOARD[p.position]?.n||'출발')}</span></div>
+    ${p.id===room.current_turn?'<span class="turn-badge">TURN</span>':''}</article>`).join('');
+
+  app.innerHTML=`<main class="game-page">
+    <header class="game-topbar">
+      <div class="brand"><span class="brand-mark">BM</span><div><p>ROOM CODE</p><strong>${esc(room.code)}</strong></div></div>
+      <div class="round-box"><span>ROUND</span><strong>${room.turn_number||1}</strong></div>
+      <div class="turn-status"><span class="dot"></span><div><small>현재 차례</small><strong>${esc(current?.nickname||'없음')}</strong></div></div>
+      <button class="icon-btn" id="leave-game">나가기</button>
+    </header>
+    <div class="game-layout">
+      <section class="board-panel"><div class="board">${cells}
+        <div class="board-center" style="grid-row:2/11;grid-column:2/11">
+          <p class="board-title">BLUE MARBLE</p><p class="board-sub">ONLINE CLASSIC</p>
+          <div class="dice-display ${rolling?'rolling':''}"><div>${rolling?'?':(room.dice_1||'·')}</div><div>${rolling?'?':(room.dice_2||'·')}</div></div>
+          ${dice?`<p class="dice-sum">합계 ${dice}</p>`:''}
+          <p class="board-event">${esc(room.last_event||'주사위를 굴려 게임을 시작하세요.')}</p>
+        </div>
+      </div></section>
+      <aside class="game-side">
+        <section class="turn-panel ${isMyTurn?'my-turn-panel':''}">
+          <div class="turn-head"><span class="turn-avatar" style="background:${isMyTurn?myColor:currentColor}">${esc((isMyTurn?me.nickname:current?.nickname||'?').slice(0,1))}</span>
+            <div><small>${isMyTurn?'YOUR TURN':'NOW PLAYING'}</small><h2>${isMyTurn?'내 차례입니다':esc(current?.nickname||'플레이어')+'님 차례'}</h2></div></div>
+          <p class="turn-desc">${isMyTurn?'주사위를 굴려 말을 이동하세요. 더블이 나오면 한 번 더 굴립니다.':'다른 플레이어가 이동 중입니다. 잠시만 기다려 주세요.'}</p>
+          <button class="roll-btn" id="roll" ${(!isMyTurn||busy)?'disabled':''}>${rolling?'주사위 굴리는 중...':'주사위 굴리기'}</button>
+          <p id="err" class="error"></p>
+        </section>
+        <section class="players-panel"><div class="players-panel-title"><span>PLAYERS</span><span>${players.length}/4</span></div>
+          <div class="player-list">${list}</div></section>
+      </aside>
+    </div>
+    <div class="toast ${localMessage?'show':''}">${esc(localMessage)}</div>
+  </main>`;
+  $('leave-game').onclick=leaveRoom;
+  $('roll').onclick=rollDice;
 }
-document.addEventListener('pointerdown',unlockAudio,{once:false});
-document.addEventListener('keydown',unlockAudio,{once:false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&quitOpen)closeQuit()});
 
-home();
+async function rollDice(){
+  if(busy) return;
+  busy=true; rolling=true; localMessage=''; lastLanded=null;
+  renderApp();
+  const started=Date.now();
+  const {data,error}=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:playerId});
+  const wait=Math.max(0,620-(Date.now()-started));
+  if(wait) await new Promise(r=>setTimeout(r,wait));
+  rolling=false; busy=false;
+  if(error){
+    const el=$('err'); if(el) el.textContent=error.message.includes('NOT_YOUR_TURN')?'아직 내 차례가 아닙니다.':'주사위를 굴리지 못했습니다.';
+    renderApp(); return;
+  }
+  if(data){
+    const landed=BOARD[data.position];
+    lastLanded=data.position;
+    localMessage=`${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
+      (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
+      (data.jail_escaped?' · 무인도 탈출!':'');
+  }
+  await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+  renderApp();
+}
 
+async function refreshRoom(render=true){
+  if(!room) return;
+  const {data}=await sb.from('rooms').select('*').eq('id',room.id).maybeSingle();
+  if(data) room=data;
+  if(render) renderApp();
+}
+
+async function leaveRoom(){
+  if(!confirm('나가시겠어요? 방장이 나가면 방이 삭제됩니다.')) return;
+  const me=players.find(p=>p.id===playerId);
+  if(me?.is_host) await sb.from('rooms').delete().eq('id',room.id);
+  else if(me) await sb.from('players').delete().eq('id',me.id);
+  leaveHome();
+}
+
+async function init(){
+  sb=createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+  try{
+    const {error}=await sb.from('rooms').select('code').limit(1);
+    if(error && (error.message.includes('does not exist') || error.code==='42P01')){
+      app.innerHTML=`<main class="center-screen"><section class="panel narrow">
+        <h2>데이터베이스 설정이 필요합니다</h2>
+        <p class="muted">Supabase SQL Editor에서 <b>schema.sql</b>을 실행한 뒤 <b>game.sql</b>을 실행해 주세요.</p>
+        <p class="error">${esc(error.message)}</p>
+        <button class="primary" onclick="location.reload()">다시 확인</button>
+      </section></main>`;
+      return;
+    }
+  }catch(e){}
+  currentCode=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
+  if(currentCode) loadRoom(); else renderHome();
+}
+window.__bmBooted = true;
+init();
 </script>
 </body>
 </html>
