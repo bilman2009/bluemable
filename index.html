@@ -547,6 +547,18 @@ body::after{opacity:.13}
 .fund-pill{display:inline-flex;align-items:center;gap:.35rem;margin:.2rem 0 .1rem;padding:.28rem .6rem;border-radius:999px;background:#2b3a4e;border:1px solid #3d516b;font-size:.65rem;color:#9fb3cb}
 .fund-pill strong{color:#8fe0c2;font-size:.72rem}
 .loan-field select{width:100%;border:1px solid #3c4e68;border-radius:12px;background:#202b3c;color:#eef2f9;padding:.7rem .8rem;font-size:.86rem;font-family:inherit;outline:none}
+
+.rules-home-btn{width:100%;margin-top:.75rem}
+.rules-backdrop{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(7,11,18,.82);backdrop-filter:blur(10px);animation:buyFade .2s ease}
+.rules-card{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;background:#263246;border:1px solid #3c4d67;border-radius:26px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:buyPop .3s cubic-bezier(.2,.9,.3,1.15)}
+.rules-head{display:flex;align-items:flex-start;justify-content:space-between;padding:1.2rem 1.3rem .9rem;border-bottom:1px solid #35445b}
+.rules-head h2{margin:.1rem 0 0;font-size:1.4rem;color:#f4f7fc}
+.rules-head .buy-close{position:static;flex:none}
+.rules-body{overflow:auto;padding:.9rem 1.3rem;display:flex;flex-direction:column;gap:.55rem}
+.rules-body section{background:#202b3c;border:1px solid #35445b;border-radius:13px;padding:.7rem .8rem}
+.rules-body h3{margin:0 0 .28rem;font-size:.86rem;color:#e8c472}
+.rules-body p{margin:0;font-size:.8rem;line-height:1.58;color:#b5c2d4}
+.rules-close-btn{margin:0 1.3rem 1.2rem;border:0;border-radius:13px;padding:.72rem;background:#5b88c7;color:#fff;font-weight:900;font-family:inherit;font-size:.9rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -645,10 +657,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const money = (v) => new Intl.NumberFormat('ko-KR').format(Number(v) || 0) + '원';
 const MAN = 10000;
 const cityPrice = (sp) => Math.round((Number(sp?.p)||0) * MAN);
-const makeCode = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  return Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
-};
+const makeCode = () => String(Math.floor(Math.random()*10000)).padStart(4,'0');
 
 const BOARD = [
   {i:0,n:'출발',s:'🏁 출발',t:'start'}, {i:1,n:'타이베이',s:'🏙️ 타이베이',t:'city',p:5,g:1},
@@ -724,10 +733,11 @@ let chatOpen = false;
 let chatMessages = [];
 let columbiaModal = false;
 let spaceModal = false;
+let rulesOpen = false;
 let cityLevels = {};
 let lastHeartbeat = 0;
 let lastDisconnectSweep = 0;
-const isModalOpen = () => buyModal!==null||goldModal!==null||upgradeModal!==null||loanModal||assetModal||chatOpen||columbiaModal||spaceModal;
+const isModalOpen = () => buyModal!==null||goldModal!==null||upgradeModal!==null||loanModal||assetModal||chatOpen||columbiaModal||spaceModal||rulesOpen;
 const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
 const displayPos = (p) => animPositions[p.id] ?? p.position;
 const ownerKey = () => 'bm_owners_'+(room?.code||'');
@@ -1076,6 +1086,30 @@ async function handleCityAfterMove(pid,pos,human){
   }else if(ownerId===pid&&human&&pos!==32&&(cityLevels[pos]||0)<3){ setTimeout(()=>{ upgradeModal=pos; renderApp(); },300); }
 }
 
+function rulesModalHTML(){
+  return `<div class="rules-backdrop" onclick="if(event.target===this)closeRules()">
+    <section class="rules-card" role="dialog" aria-modal="true" aria-label="게임 규칙">
+      <div class="rules-head"><div><p class="eyebrow">HOW TO PLAY</p><h2>부루마블 게임 규칙</h2></div><button class="buy-close" onclick="closeRules()">×</button></div>
+      <div class="rules-body">
+        <section><h3>🎯 승리 조건</h3><p>마지막 한 명만 남을 때까지 게임을 진행합니다. 다른 플레이어가 모두 파산하면 우승입니다.</p></section>
+        <section><h3>🎲 턴 진행</h3><p>주사위 두 개를 굴려 나온 합만큼 이동합니다. 같은 숫자가 나오면 한 번 더 굴립니다. 단, 더블이 3번 연속 나오면 즉시 무인도로 이동합니다. 모든 구매·건설·대출 행동을 마친 뒤 턴 종료를 눌러야 다음 사람에게 넘어갑니다.</p></section>
+        <section><h3>💰 월급과 출발지</h3><p>출발지를 지나거나 도착하면 월급 200,000원을 받습니다.</p></section>
+        <section><h3>🏙️ 도시 구매와 통행료</h3><p>주인이 없는 도시에 도착하면 표시된 가격으로 구입할 수 있습니다. 다른 사람의 도시에 도착하면 통행료를 냅니다. 같은 구역을 모두 소유하면 통행료가 2배가 됩니다.</p></section>
+        <section><h3>🏠 건물</h3><p>내 도시에 도착하면 건물을 지을 수 있습니다. 0단계부터 3단계까지 있으며 단계가 높을수록 통행료가 크게 올라갑니다.</p></section>
+        <section><h3>🔑 황금 열쇠</h3><p>황금 열쇠 칸에 멈추면 카드를 한 장 뽑습니다. 돈을 받거나 잃고, 이동하거나 무인도에 갈 수 있습니다. 사회복지기금 배당 카드도 포함되어 있습니다.</p></section>
+        <section><h3>🏦 사회복지기금</h3><p>사회복지기금 칸에 도착하면 150,000원을 기부합니다. 사회복지기금 접수처에 도착하면 쌓인 기금 전액을 받습니다. 기금이 비어 있으면 받을 돈이 없습니다.</p></section>
+        <section><h3>🚀 컬럼비아호와 우주여행</h3><p>컬럼비아호는 450,000원에 구입할 수 있는 특수 증서입니다. 다른 사람이 컬럼비아호 칸에 도착하면 400,000원을 냅니다. 우주여행 칸에 도착하면 컬럼비아호 주인에게 200,000원을 내고, 다음 턴에 원하는 칸으로 이동합니다.</p></section>
+        <section><h3>🏝️ 무인도</h3><p>무인도에 갇히면 턴을 쉬어야 합니다. 현금이 있으면 보석금 30,000원을 내고 탈출할 수 있습니다.</p></section>
+        <section><h3>🏦 대출</h3><p>원하는 금액을 대출받을 수 있습니다. 3턴 안에 원금의 10% 이자를 더해 상환해야 하며, 기한을 넘기면 자동 상환됩니다. 현금이 부족하면 파산합니다.</p></section>
+        <section><h3>💸 파산과 자산</h3><p>통행료나 대출금을 갚지 못하면 파산합니다. 보유 도시는 채권자에게 넘어갑니다. 내 땅 창에서 도시를 구입가의 60%에 매각할 수 있습니다.</p></section>
+      </div>
+      <button class="rules-close-btn" onclick="closeRules()">확인</button>
+    </section>
+  </div>`;
+}
+function openRules(){ rulesOpen=true; renderApp(); }
+function closeRules(){ rulesOpen=false; renderApp(); }
+
 function buyModalHTML(){
   const sp=BOARD[buyModal]; if(!sp) return '';
   const me=players.find(p=>p.id===playerId);
@@ -1146,13 +1180,14 @@ function renderHome(){
       <label class="field"><span>닉네임</span><input id="nickname" maxlength="12" placeholder="예: 민수" value="${nick}"></label>
       <button class="primary" id="create">방 만들기</button>
       <div class="divider"><span>또는</span></div>
-      <div class="join-row"><input class="code-input" id="code" maxlength="6" placeholder="방 코드 6자리"><button class="secondary" id="join">입장</button></div>
-      <p id="err" class="error"></p><p class="hint">2~4명이 함께 플레이할 수 있습니다.</p>
-    </section></main>`;
+      <div class="join-row"><input class="code-input" id="code" maxlength="4" inputmode="numeric" placeholder="방 코드 4자리"><button class="secondary" id="join">입장</button></div>
+      <p id="err" class="error"></p><p class="hint">2~4명이 함께 플레이할 수 있습니다.</p><button class="secondary rules-home-btn" id="rules-home">📖 게임 규칙 보기</button>
+    </section>${rulesOpen?rulesModalHTML():''}</main>`;
   $('create').onclick = createRoom;
   $('join').onclick = joinRoom;
   $('code').onkeydown = e => { if(e.key==='Enter') joinRoom(); };
-  $('code').oninput = e => e.target.value = e.target.value.toUpperCase();
+  $('code').oninput = e => e.target.value = e.target.value.replace(/[^0-9]/g,'').slice(0,4);
+  $('rules-home').onclick = openRules;
 }
 
 async function createRoom(){
@@ -1182,7 +1217,7 @@ async function joinRoom(){
   const nickname=$('nickname').value.trim();
   const code=$('code').value.trim().toUpperCase();
   if(!nickname) return $('err').textContent='닉네임을 입력해 주세요.';
-  if(!/^[A-Z0-9]{6}$/.test(code)) return $('err').textContent='6자리 방 코드를 입력해 주세요.';
+  if(!/^[0-9]{4}$/.test(code)) return $('err').textContent='숫자 4자리 방 코드를 입력해 주세요.';
   localStorage.setItem(NICK_KEY,nickname);
   const {error}=await sb.rpc('join_room',{p_code:code,p_player_id:playerId,p_nickname:nickname});
   if(error){
@@ -1395,7 +1430,7 @@ function renderGame(me){
       <div class="brand"><span class="brand-mark">BM</span><div><p>ROOM CODE</p><strong>${esc(room.code)}</strong></div></div>
       <div class="round-box"><span>ROUND</span><strong>${room.turn_number||1}</strong></div>
       <div class="turn-status"><span class="dot"></span><div><small>현재 차례</small><strong>${esc(current?.nickname||'없음')}</strong></div></div>
-      <button class="icon-btn" id="chat-btn">💬 채팅</button><button class="icon-btn" id="leave-game">나가기</button>
+      <button class="icon-btn" id="rules-btn">📖 규칙</button><button class="icon-btn" id="chat-btn">💬 채팅</button><button class="icon-btn" id="leave-game">나가기</button>
     </header>
     <div class="game-layout">
       <section class="board-panel"><div class="board">${cells}
@@ -1430,6 +1465,7 @@ function renderGame(me){
     ${assetModal?assetModalHTML():''}
     ${chatOpen?chatModalHTML():''}
     ${spaceModal?spaceTravelModalHTML():''}
+    ${rulesOpen?rulesModalHTML():''}
   </main>`;
   $('leave-game').onclick=leaveRoom;
   $('roll').onclick=rollDice;
@@ -1437,6 +1473,7 @@ function renderGame(me){
   if($('end-turn')) $('end-turn').onclick=endTurn;
   if($('loan-btn')) $('loan-btn').onclick=()=>{ loanModal=true; renderApp(); };
   if($('asset-btn')) $('asset-btn').onclick=()=>{ assetModal=true; renderApp(); };
+  if($('rules-btn')) $('rules-btn').onclick=openRules;
   if($('chat-btn')) $('chat-btn').onclick=()=>{ chatOpen=true; refreshChat(); renderApp(); };
   if($('chat-send')) $('chat-send').onclick=sendChat;
   if($('chat-text')) $('chat-text').onkeydown=e=>{ if(e.key==='Enter') sendChat(); };
@@ -1527,15 +1564,21 @@ async function rollDice(){
   let d1=result?.dice1??result?.dice_1;
   let d2=result?.dice2??result?.dice_2;
   const dsum=result?.sum??((d1&&d2)?d1+d2:null);
+  const prevDoubles=Number(mover?.double_count)||0;
+  let doubleCount=result?.double?prevDoubles+1:0;
+  const jailedByDouble=result?.double&&doubleCount>=3;
+  if(jailedByDouble) target=10;
   if(target==null){ await refreshPlayers(false); const now=players.find(p=>p.id===playerId); target=now?.position??fromPos; }
   animating=true;
   if(target!=null){
     const landed=BOARD[target];
-    if(d1&&d2) localMessage=`${d1} + ${d2} = ${dsum} · ${landed?.n||''} 칸으로 이동`+
+    if(jailedByDouble) localMessage=`더블 3연속! 무인도로 이동합니다.`;
+    else if(d1&&d2) localMessage=`${d1} + ${d2} = ${dsum} · ${landed?.n||''} 칸으로 이동`+
       (result?.salary?` · 월급 ${money(result.salary)}`:'')+(result?.double?' · 더블! 한 번 더':'')+
       (result?.jail_escaped?' · 무인도 탈출!':'');
+    await sb.from('players').update({double_count:jailedByDouble?0:doubleCount}).eq('id',playerId);
     await refreshRoom(false);
-    if(result?.double){
+    if(result?.double&&!jailedByDouble){
       await sb.from('rooms').update({current_turn:playerId,turn_locked:false,locked_by:null}).eq('id',room.id);
       room.current_turn=playerId; room.turn_locked=false; room.locked_by=null;
     }else{
@@ -1545,6 +1588,13 @@ async function rollDice(){
     renderApp();
     await animateMove(playerId,fromPos,target);
     lastLanded=target;
+    if(jailedByDouble){
+      await sb.from('players').update({position:10,in_jail:true,jail_turns_left:3,double_count:0}).eq('id',playerId);
+      await refreshPlayers(false);
+      await sb.from('rooms').update({current_turn:playerId,turn_locked:true,locked_by:playerId}).eq('id',room.id);
+      room.current_turn=playerId; room.turn_locked=true; room.locked_by=playerId;
+      busy=false; renderApp(); return;
+    }
     const landedCity=BOARD[target];
     if(landedCity?.t==='city'){
       const ownerId=cityOwners[target];
@@ -1618,7 +1668,7 @@ async function restartGame(){
   if(!players.find(p=>p.id===playerId)?.is_host) return;
   await sb.from('city_owners').delete().eq('room_id',room.id);
   for(const pl of players){
-    await sb.from('players').update({cash:1000000,position:0,is_bankrupt:false,in_jail:false,jail_turns_left:0,in_space:false,loan_balance:0,loan_turns_left:0,is_ready:true}).eq('id',pl.id);
+    await sb.from('players').update({cash:1000000,position:0,is_bankrupt:false,in_jail:false,jail_turns_left:0,in_space:false,loan_balance:0,loan_turns_left:0,double_count:0,is_ready:true}).eq('id',pl.id);
   }
   await sb.from('rooms').update({status:'playing',current_turn:playerId,turn_number:1,dice_1:null,dice_2:null,turn_locked:false,locked_by:null,last_event:'새 게임을 시작했습니다.'}).eq('id',room.id);
   cityOwners={}; cityLevels={}; saveOwners(); await Promise.all([refreshPlayers(false),refreshRoom(false)]); renderApp();
@@ -1652,17 +1702,26 @@ async function runAITurn(aiId){
     renderApp(); return;
   }
   if(result){
-    const target=result.position??ai.position;
+    const prevDoubles=Number(ai.double_count)||0;
+    const doubleCount=result.double?prevDoubles+1:0;
+    const jailedByDouble=result.double&&doubleCount>=3;
+    const target=jailedByDouble?10:(result.position??ai.position);
     const d1=result.dice1??result.dice_1,d2=result.dice2??result.dice_2,dsum=result.sum??((d1&&d2)?d1+d2:null);
     const landed=BOARD[target];
-    if(d1&&d2) localMessage=`${ai.nickname}: ${d1} + ${d2} = ${dsum} · ${landed?.n||''} 칸으로 이동`+
+    if(jailedByDouble) localMessage=`${ai.nickname}: 더블 3연속! 무인도로 이동합니다.`;
+    else if(d1&&d2) localMessage=`${ai.nickname}: ${d1} + ${d2} = ${dsum} · ${landed?.n||''} 칸으로 이동`+
       (result.salary?` · 월급 ${money(result.salary)}`:'')+(result.double?' · 더블! 한 번 더':'')+
       (result.jail_escaped?' · 무인도 탈출!':'');
+    await sb.from('players').update({double_count:jailedByDouble?0:doubleCount}).eq('id',aiId);
     animating=true;
     await refreshRoom(false);
     renderApp();
     await animateMove(aiId,ai.position,target);
     lastLanded=target;
+    if(jailedByDouble){
+      await sb.from('players').update({position:10,in_jail:true,jail_turns_left:3,double_count:0}).eq('id',aiId);
+      await refreshPlayers(false); await advanceTurn(aiId); busy=false; renderApp(); return;
+    }
     const aiLand=BOARD[target];
     if(target===20) await receiveSocialFund(aiId);
     else if(target===38) await paySocialFund(aiId);
