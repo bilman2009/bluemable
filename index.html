@@ -468,6 +468,18 @@ body::after{opacity:.13}
 .die-face{font-size:1.45rem}
 @media(max-width:980px){.game-layout{grid-template-columns:1fr!important}.game-side{grid-template-columns:1fr!important}}
 @media(max-width:560px){.space{font-size:9px!important}.board{min-width:0!important}.die3d{width:48px;height:48px}}
+
+.gameover-card{width:min(430px,100%);background:#263246;border:1px solid #3c4d67;border-radius:28px;padding:2rem 1.5rem 1.5rem;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.trophy{font-size:4rem;line-height:1;margin:.4rem 0 .6rem;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.gameover-card h1{margin:0 0 .35rem;font-size:1.8rem;color:#f5f8fd}
+.gameover-sub{margin:0 0 1.3rem;color:#9dabc0;font-size:.88rem}
+.rank-list{display:flex;flex-direction:column;gap:.45rem;margin-bottom:1.2rem}
+.rank-row{display:flex;align-items:center;gap:.55rem;padding:.6rem .7rem;border-radius:13px;background:#2d3a4f;border:1px solid #394962;text-align:left}
+.rank-row.out{opacity:.55}
+.rank-no{width:18px;font-size:.72rem;font-weight:900;color:#8ea2bc}
+.rank-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#172033}
+.rank-row strong{flex:1;font-size:.86rem;color:#e8eef7}
+.rank-cash{font-size:.78rem;color:#e5c06a;font-weight:800}
 </style>
 </head>
 <body>
@@ -499,6 +511,7 @@ function createClient(url,key){
     order(col,o={}){this.orderBy='order='+encodeURIComponent(col)+'.'+(o.ascending===false?'desc':'asc');return this;}
     limit(n){this.max=n;return this;}
     update(values){this.method='PATCH';this.body=values;return this;}
+    insert(values){this.method='POST';this.body=values;return this;}
     delete(){this.method='DELETE';return this;}
     maybeSingle(){this.singleMode=true;return this;}
     single(){this.singleMode=true;return this;}
@@ -528,7 +541,7 @@ function createClient(url,key){
       on(){return ch;},
       subscribe(cb){
         if(name.startsWith('lobby-db')){
-          timer=setInterval(()=>{ if(typeof refreshPlayers==='function') refreshPlayers(); if(typeof refreshRoom==='function') refreshRoom(); },1500);
+          timer=setInterval(()=>{ if(typeof refreshPlayers==='function') refreshPlayers(); if(typeof refreshRoom==='function') refreshRoom(); if(typeof refreshOwners==='function') refreshOwners(); },1500);
         }
         if(name.startsWith('presence')) onlineIds=new Set(players.map(p=>p.id));
         if(cb) setTimeout(()=>cb('SUBSCRIBED'),0);
@@ -593,18 +606,19 @@ const BOARD = [
 const COLORS = ['#7fb7ff','#9fc9ff','#83dcc2','#ffd57e'];
 const PALETTE = ['#7fb7ff','#ffd166','#83dcc2','#ff9f80','#b9a6ff','#ff9fb4'];
 const playerColor = (p) => p?.color || COLORS[((p?.turn_order||1)-1)%4];
-const FACE_ROT = {1:{x:0,y:0},2:{x:90,y:0},3:{x:0,y:-90},4:{x:0,y:90},5:{x:-90,y:0},6:{x:0,y:180}};
-function dieFaces(){
-  return `<div class="die-face front">1</div><div class="die-face back">6</div><div class="die-face right">3</div><div class="die-face left">4</div><div class="die-face top">2</div><div class="die-face bottom">5</div>`;
+const FACE_ROT = {1:{x:0,y:0},2:{x:-90,y:0},3:{x:0,y:-90},4:{x:0,y:90},5:{x:90,y:0},6:{x:0,y:180}};
+function dieFaces(unknown){
+  return `<div class="die-face front">${unknown?'?':'1'}</div><div class="die-face back">${unknown?'':'6'}</div><div class="die-face right">${unknown?'':'3'}</div><div class="die-face left">${unknown?'':'4'}</div><div class="die-face top">${unknown?'':'2'}</div><div class="die-face bottom">${unknown?'':'5'}</div>`;
 }
 function dice3D(v1,v2,isRolling){
+  const u1=v1==null,u2=v2==null;
   const a=v1||1,b=v2||1;
   const ra=FACE_ROT[a]||FACE_ROT[1], rb=FACE_ROT[b]||FACE_ROT[1];
   const ta=isRolling?'':`rotateX(${ra.x}deg) rotateY(${ra.y}deg)`;
   const tb=isRolling?'':`rotateX(${rb.x}deg) rotateY(${rb.y}deg)`;
   return `<div class="dice3d-stage ${isRolling?'rolling':''}">
-    <div class="die3d ${isRolling?'rolling':'landed'}" style="transform:${ta}">${dieFaces()}</div>
-    <div class="die3d ${isRolling?'rolling':'landed'} second" style="transform:${tb}">${dieFaces()}</div>
+    <div class="die3d ${isRolling?'rolling':'landed'}" style="transform:${ta}">${dieFaces(u1)}</div>
+    <div class="die3d ${isRolling?'rolling':'landed'} second" style="transform:${tb}">${dieFaces(u2)}</div>
   </div>`;
 }
 function cellPos(i){
@@ -637,6 +651,20 @@ const displayPos = (p) => animPositions[p.id] ?? p.position;
 const ownerKey = () => 'bm_owners_'+(room?.code||'');
 function loadOwners(){ try{ cityOwners=JSON.parse(localStorage.getItem(ownerKey())||'{}'); }catch(e){ cityOwners={}; } }
 function saveOwners(){ try{ localStorage.setItem(ownerKey(),JSON.stringify(cityOwners)); }catch(e){} }
+async function refreshOwners(shouldRender=false){
+  if(!room) return;
+  const {data,error}=await sb.from('city_owners').select('*').eq('room_id',room.id);
+  if(!error && Array.isArray(data)){
+    cityOwners={}; data.forEach(o=>{ if(o&&o.position!=null&&o.player_id) cityOwners[o.position]=o.player_id; }); saveOwners();
+    if(shouldRender) renderApp();
+  }
+}
+async function saveOwnerToServer(position,playerId){
+  const {error}=await sb.from('city_owners').insert({room_id:room.id,position,player_id:playerId});
+  if(error && !String(error.message||'').includes('duplicate') && error.code!=='23505'){
+    try{ await sb.from('city_owners').update({player_id:playerId}).eq('room_id',room.id).eq('position',position); }catch(e){}
+  }
+}
 function ownerOf(i){ const id=cityOwners[i]; return players.find(p=>p.id===id)||null; }
 function buyModalHTML(){
   const sp=BOARD[buyModal]; if(!sp) return '';
@@ -664,13 +692,14 @@ function buyModalHTML(){
   </div>`;
 }
 function closeBuy(){ buyModal=null; renderApp(); }
-function buyCity(){
+async function buyCity(){
   const sp=BOARD[buyModal]; const me=players.find(p=>p.id===playerId);
   if(!sp||!me) return;
   if(me.cash<sp.p){ localMessage='현금이 부족해 구입할 수 없습니다.'; buyModal=null; renderApp(); return; }
-  me.cash-=sp.p; cityOwners[sp.i]=playerId; saveOwners();
-  localMessage=`${sp.n}을(를) ${money(sp.p)}에 구입했습니다.`;
-  buyModal=null; renderApp();
+  me.cash-=sp.p; cityOwners[sp.i]=playerId; saveOwners(); buyModal=null;
+  localMessage=`${sp.n}을(를) ${money(sp.p)}에 구입했습니다.`; renderApp();
+  await saveOwnerToServer(sp.i,playerId);
+  await refreshOwners(true);
 }
 
 function cleanupChannels(){
@@ -761,6 +790,7 @@ function enterRoom(code,initialRoom=null,initialPlayer=null){
     cleanupChannels();
     room=initialRoom;
     loadOwners();
+    refreshOwners(false);
     players=initialPlayer?[initialPlayer]:[];
     subscribeRoom();
     subscribePresence();
@@ -785,6 +815,7 @@ async function loadRoom(){
   if(re||!r){ app.innerHTML=`<main class="center-screen"><section class="panel narrow"><h2>방을 찾을 수 없어요</h2><p class="error">${esc(re?.message||'방이 없거나 삭제되었습니다.')}</p><button class="primary" id="home">홈으로</button></section></main>`; $('home').onclick=leaveHome; return; }
   room=r;
   loadOwners();
+  await refreshOwners(false);
   await refreshPlayers(false);
   subscribeRoom();
   subscribePresence();
@@ -795,7 +826,19 @@ async function refreshPlayers(shouldRender=true){
   if(!room) return;
   const {data}=await sb.from('players').select('*').eq('room_id',room.id).order('created_at',{ascending:true});
   players=data||[];
+  await checkGameOver();
   if(shouldRender) renderApp();
+}
+
+async function checkGameOver(){
+  if(!room||room.status!=='playing') return;
+  const active=players.filter(p=>!p.is_bankrupt);
+  if(active.length<=1){
+    const winner=active[0]||null;
+    room.status='finished';
+    room.last_event=winner?`${winner.nickname} 승리!`:'게임 종료';
+    await sb.from('rooms').update({status:'finished',last_event:room.last_event}).eq('id',room.id);
+  }
 }
 
 function subscribeRoom(){
@@ -821,7 +864,8 @@ function subscribePresence(){
 function renderApp(){
   if(!room){ renderHome(); return; }
   const me=players.find(p=>p.id===playerId);
-  if(room.status==='playing' && me) renderGame(me);
+  if(room.status==='finished' && me) renderFinished();
+  else if(room.status==='playing' && me) renderGame(me);
   else renderLobby(me);
 }
 
@@ -892,6 +936,7 @@ function renderLobby(me){
 }
 
 function renderGame(me){
+  if(room.status==='finished'){ renderFinished(); return; }
   const current=players.find(p=>p.id===room.current_turn);
   const isMyTurn=room.current_turn===playerId;
   const dice=(room.dice_1&&room.dice_2)?room.dice_1+room.dice_2:null;
@@ -984,33 +1029,75 @@ async function rollDice(){
   rollStopTimer=setTimeout(()=>{ if(rolling){ rolling=false; renderApp(); } },2200);
   renderApp();
   const started=Date.now();
-  const {data,error}=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:playerId});
+  const res=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:playerId});
+  const raw=Array.isArray(res.data)?res.data[0]:res.data;
+  const result=raw&&typeof raw==='object'?raw:null;
+  const error=res.error;
   const wait=Math.max(0,900-(Date.now()-started));
   if(wait) await new Promise(r=>setTimeout(r,wait));
   rolling=false;
   if(rollStopTimer){ clearTimeout(rollStopTimer); rollStopTimer=null; }
   if(error){
     busy=false;
-    const el=$('err'); if(el) el.textContent=error.message.includes('NOT_YOUR_TURN')?'아직 내 차례가 아닙니다.':'주사위를 굴리지 못했습니다.';
+    localMessage=error.message.includes('NOT_YOUR_TURN')?'아직 내 차례가 아닙니다.':'주사위를 굴리지 못했습니다: '+error.message;
     renderApp(); return;
   }
-  if(data){
-    const landed=BOARD[data.position];
-    localMessage=`${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
-      (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
-      (data.jail_escaped?' · 무인도 탈출!':'');
+  let target=result?.position;
+  let d1=result?.dice1??result?.dice_1;
+  let d2=result?.dice2??result?.dice_2;
+  const dsum=result?.sum??((d1&&d2)?d1+d2:null);
+  if(target==null){ await refreshPlayers(false); const now=players.find(p=>p.id===playerId); target=now?.position??fromPos; }
+  animating=true;
+  if(target!=null){
+    const landed=BOARD[target];
+    if(d1&&d2) localMessage=`${d1} + ${d2} = ${dsum} · ${landed?.n||''} 칸으로 이동`+
+      (result?.salary?` · 월급 ${money(result.salary)}`:'')+(result?.double?' · 더블! 한 번 더':'')+
+      (result?.jail_escaped?' · 무인도 탈출!':'');
     await refreshRoom(false);
     renderApp();
-    await animateMove(playerId,fromPos,data.position);
-    lastLanded=data.position;
-    const landedCity=BOARD[data.position];
-    if(landedCity?.t==='city'&&!cityOwners[data.position]){
-      setTimeout(()=>{ buyModal=data.position; renderApp(); },320);
+    await animateMove(playerId,fromPos,target);
+    lastLanded=target;
+    const landedCity=BOARD[target];
+    if(landedCity?.t==='city'&&!cityOwners[target]){
+      setTimeout(()=>{ buyModal=target; renderApp(); },320);
     }
+  }else{
+    animating=false;
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
   busy=false;
   renderApp();
+}
+
+function scheduleAI(me){
+  if(animating) return;
+  if(!room||room.status!=='playing'||!me?.is_host) return;
+  const current=players.find(p=>p.id===room.current_turn);
+  if(!current?.is_ai) return;
+  if(aiTurnId===current.id&&aiTimer) return;
+  if(aiTimer) clearTimeout(aiTimer);
+  aiTurnId=current.id;
+  aiTimer=setTimeout(()=>{
+    aiTimer=null;
+    if(room?.status==='playing'&&room.current_turn===current.id) runAITurn(current.id);
+  },900);
+}
+
+function renderFinished(){
+  const winner=players.find(p=>!p.is_bankrupt)||null;
+  const ranking=[...players].sort((a,b)=>(a.is_bankrupt?1:0)-(b.is_bankrupt?1:0)||(b.cash-a.cash));
+  app.innerHTML=`<main class="center-screen"><section class="gameover-card">
+    <p class="eyebrow">GAME OVER</p>
+    <div class="trophy">🏆</div>
+    <h1>${winner?esc(winner.nickname)+'님 승리!':'게임 종료'}</h1>
+    <p class="gameover-sub">${winner?'마지막까지 살아남았습니다.':'모든 플레이어가 파산했습니다.'}</p>
+    <div class="rank-list">${ranking.map((p,i)=>`<div class="rank-row ${p.is_bankrupt?'out':''}">
+      <span class="rank-no">${i+1}</span><span class="rank-dot" style="background:${playerColor(p)}">${esc(p.nickname.slice(0,1))}</span>
+      <strong>${esc(p.nickname)}</strong><span class="rank-cash">${p.is_bankrupt?'파산':money(p.cash)}</span>
+    </div>`).join('')}</div>
+    <button class="primary" id="home">홈으로 돌아가기</button>
+  </section></main>`;
+  $('home').onclick=leaveHome;
 }
 
 async function runAITurn(aiId){
@@ -1018,20 +1105,26 @@ async function runAITurn(aiId){
   if(!ai) return;
   localMessage=ai.nickname+'가 주사위를 굴립니다...';
   renderApp();
-  const {data,error}=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:aiId});
-  if(error){
-    localMessage='AI가 움직이지 못했어요.';
+  if(animating){ aiTimer=setTimeout(()=>scheduleAI(players.find(p=>p.is_host)),350); return; }
+  const res=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:aiId});
+  const raw=Array.isArray(res.data)?res.data[0]:res.data;
+  const result=raw&&typeof raw==='object'?raw:null;
+  if(res.error){
+    localMessage='AI가 움직이지 못했어요: '+res.error.message;
     renderApp(); return;
   }
-  if(data){
-    const landed=BOARD[data.position];
-    localMessage=`${ai.nickname}: ${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
-      (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
-      (data.jail_escaped?' · 무인도 탈출!':'');
+  if(result){
+    const target=result.position??ai.position;
+    const d1=result.dice1??result.dice_1,d2=result.dice2??result.dice_2,dsum=result.sum??((d1&&d2)?d1+d2:null);
+    const landed=BOARD[target];
+    if(d1&&d2) localMessage=`${ai.nickname}: ${d1} + ${d2} = ${dsum} · ${landed?.n||''} 칸으로 이동`+
+      (result.salary?` · 월급 ${money(result.salary)}`:'')+(result.double?' · 더블! 한 번 더':'')+
+      (result.jail_escaped?' · 무인도 탈출!':'');
+    animating=true;
     await refreshRoom(false);
     renderApp();
-    await animateMove(aiId,ai.position,data.position);
-    lastLanded=data.position;
+    await animateMove(aiId,ai.position,target);
+    lastLanded=target;
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
   renderApp();
@@ -1061,10 +1154,27 @@ async function refreshRoom(render=true){
 }
 
 async function leaveRoom(){
-  if(!confirm('나가시겠어요? 방장이 나가면 방이 삭제됩니다.')) return;
   const me=players.find(p=>p.id===playerId);
-  if(me?.is_host) await sb.from('rooms').delete().eq('id',room.id);
-  else if(me) await sb.from('players').delete().eq('id',me.id);
+  if(!me){ leaveHome(); return; }
+  const playing=room?.status==='playing';
+  if(!confirm(playing?'나가면 파산 처리됩니다. 계속할까요?':'방에서 나가시겠어요?')) return;
+  if(playing){
+    await sb.from('players').update({is_bankrupt:true,is_host:false}).eq('id',me.id);
+    const rest=players.filter(p=>p.id!==me.id&&!p.is_bankrupt);
+    const next=rest[0];
+    if(next) await sb.from('players').update({is_host:true}).eq('id',next.id);
+    if(room.current_turn===me.id&&next){
+      await sb.from('rooms').update({current_turn:next.id,last_event:`${me.nickname}님이 파산했습니다.`}).eq('id',room.id);
+    }
+    await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+    await checkGameOver();
+  }else{
+    if(me.is_host){
+      const rest=players.filter(p=>p.id!==me.id);
+      if(rest.length){ await sb.from('players').update({is_host:true}).eq('id',rest[0].id); await sb.from('players').delete().eq('id',me.id); }
+      else await sb.from('rooms').delete().eq('id',room.id);
+    }else await sb.from('players').delete().eq('id',me.id);
+  }
   leaveHome();
 }
 
