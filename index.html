@@ -535,6 +535,11 @@ body::after{opacity:.13}
 .chat-input{display:flex;gap:.4rem;padding:.65rem;border-top:1px solid #35445b}
 .chat-input input{flex:1;border:1px solid #3c4e68;border-radius:10px;background:#202b3c;color:#eef2f9;padding:.6rem;font-family:inherit;font-size:.82rem}
 .chat-input button{border:0;border-radius:10px;padding:.6rem .8rem;background:#5b88c7;color:#fff;font-weight:900;font-family:inherit;cursor:pointer}
+
+.loan-field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.6rem}
+.loan-field span{font-size:.72rem;color:#8fa0b7;font-weight:700}
+.loan-field input{width:100%;border:1px solid #3c4e68;border-radius:12px;background:#202b3c;color:#eef2f9;padding:.7rem .8rem;font-size:1rem;font-family:inherit;font-weight:800;outline:none}
+.loan-field input:focus{border-color:#7da2d6}
 </style>
 </head>
 <body>
@@ -631,6 +636,8 @@ const getPlayerId = () => {
 const playerId = getPlayerId();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = (v) => new Intl.NumberFormat('ko-KR').format(Number(v) || 0) + '원';
+const MAN = 10000;
+const cityPrice = (sp) => Math.round((Number(sp?.p)||0) * MAN);
 const makeCode = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
@@ -736,11 +743,11 @@ function groupPositions(g){ return BOARD.filter(x=>x.g===g&&x.t==='city').map(x=
 function hasMonopoly(ownerId,g){ if(!ownerId||!g) return false; const ps=groupPositions(g); return ps.length>0&&ps.every(i=>cityOwners[i]===ownerId); }
 function tollFor(pos,ownerId){
   const sp=BOARD[pos]; if(!sp||sp.t!=='city') return 0;
-  const base=sp.toll||Math.round((sp.p||0)*0.9);
+  const base=(Number(sp.toll)||Math.round((Number(sp.p)||0)*0.9))*MAN;
   const lvl=Math.min(3,cityLevels[pos]||0);
   return Math.round(base*LEVEL_MULT[lvl]*(hasMonopoly(ownerId,sp.g)?2:1));
 }
-function upgradeCost(pos){ const sp=BOARD[pos]; return Math.round((sp?.p||0)*0.55); }
+function upgradeCost(pos){ const sp=BOARD[pos]; return Math.round((Number(sp?.p)||0)*0.55*MAN); }
 
 const GOLD_CARDS = [
   {icon:'💰',title:'횡재수',desc:'은행에서 30,000원을 받습니다.',cash:30000},
@@ -809,36 +816,73 @@ async function applyGoldenKey(pid,card){
 }
 
 function loanModalHTML(){
-  const me=players.find(p=>p.id===playerId); const debt=Number(me?.loan_balance)||0;
+  const me=players.find(p=>p.id===playerId); const debt=Number(me?.loan_balance)||0; const left=Number(me?.loan_turns_left)||0;
   return `<div class="buy-backdrop" onclick="if(event.target===this)closeLoan()"><section class="finance-card">
     <button class="buy-close" onclick="closeLoan()">×</button>
     <p class="eyebrow">BANK</p><h2>은행 대출</h2>
-    <p class="finance-desc">100,000원을 빌리고, 갚을 때 110,000원을 상환합니다.</p>
-    <div class="finance-stat"><span>현재 대출 잔액</span><strong>${money(debt)}</strong></div>
-    <div class="finance-stat"><span>내 현금</span><strong>${money(me?.cash||0)}</strong></div>
-    <div class="buy-actions">
-      <button class="buy-primary" onclick="takeLoan()" ${debt>0?'disabled':''}>100,000원 대출</button>
-      <button class="buy-secondary" onclick="repayLoan()" ${debt<=0?'disabled':''}>전액 상환</button>
-    </div>
+    <p class="finance-desc">원하는 금액을 빌릴 수 있습니다. 대출 후 3턴 안에 원금의 10% 이자를 더해 상환해야 합니다.</p>
+    ${debt>0?`
+      <div class="finance-stat"><span>상환해야 할 금액</span><strong>${money(debt)}</strong></div>
+      <div class="finance-stat"><span>남은 상환 기한</span><strong>${left}턴</strong></div>
+      <div class="finance-stat"><span>내 현금</span><strong>${money(me?.cash||0)}</strong></div>
+      <button class="buy-primary wide" onclick="repayLoan()">전액 상환하기</button>
+    `:`
+      <label class="loan-field"><span>대출 금액</span><input id="loan-amount" type="number" min="10000" max="2000000" step="10000" value="100000" oninput="updateLoanPreview()"></label>
+      <div class="finance-stat"><span>3턴 후 상환액</span><strong id="loan-preview">${money(110000)}</strong></div>
+      <div class="finance-stat"><span>내 현금</span><strong>${money(me?.cash||0)}</strong></div>
+      <button class="buy-primary wide" onclick="takeLoan()">대출 실행</button>
+    `}
+    <button class="buy-secondary wide" style="margin-top:.45rem" onclick="closeLoan()">닫기</button>
   </section></div>`;
+}
+function updateLoanPreview(){
+  const v=Math.max(0,Number($('loan-amount')?.value)||0);
+  if($('loan-preview')) $('loan-preview').textContent=money(Math.round(v*1.1));
 }
 function closeLoan(){ loanModal=false; renderApp(); }
 async function takeLoan(){
   const me=players.find(p=>p.id===playerId); if(!me) return;
-  const debt=Number(me.loan_balance)||0; if(debt>0){ loanModal=false; renderApp(); return; }
-  me.cash=(Number(me.cash)||0)+100000; me.loan_balance=110000;
-  await sb.from('players').update({cash:me.cash,loan_balance:110000}).eq('id',me.id);
-  localMessage='은행에서 100,000원을 대출받았습니다. 상환액은 110,000원입니다.';
+  if((Number(me.loan_balance)||0)>0){ loanModal=false; renderApp(); return; }
+  let amount=Math.floor((Number($('loan-amount')?.value)||0)/10000)*10000;
+  amount=Math.max(10000,Math.min(2000000,amount));
+  const debt=Math.round(amount*1.1);
+  me.cash=(Number(me.cash)||0)+amount; me.loan_balance=debt; me.loan_turns_left=3;
+  await sb.from('players').update({cash:me.cash,loan_balance:debt,loan_turns_left:3}).eq('id',me.id);
+  localMessage=`${money(amount)}을 대출받았습니다. 3턴 안에 ${money(debt)}을 상환해야 합니다.`;
   loanModal=false; sfx('coin'); renderApp();
 }
 async function repayLoan(){
   const me=players.find(p=>p.id===playerId); if(!me) return;
   const debt=Number(me.loan_balance)||0;
-  if(debt<=0||(Number(me.cash)||0)<debt){ localMessage='상환할 현금이 부족합니다.'; loanModal=false; renderApp(); return; }
-  me.cash-=debt; me.loan_balance=0;
-  await sb.from('players').update({cash:me.cash,loan_balance:0}).eq('id',me.id);
-  localMessage='대출을 모두 상환했습니다.'; loanModal=false; sfx('coin'); renderApp();
+  if(debt<=0) return;
+  if((Number(me.cash)||0)<debt){ localMessage='상환할 현금이 부족합니다.'; loanModal=false; renderApp(); return; }
+  me.cash-=debt; me.loan_balance=0; me.loan_turns_left=0;
+  await sb.from('players').update({cash:me.cash,loan_balance:0,loan_turns_left:0}).eq('id',me.id);
+  localMessage=`대출금 ${money(debt)}을 모두 상환했습니다.`; loanModal=false; sfx('coin'); renderApp();
 }
+async function processLoanBeforeTurn(){
+  const me=players.find(p=>p.id===playerId); if(!me) return true;
+  const debt=Number(me.loan_balance)||0; if(debt<=0) return true;
+  const left=Number(me.loan_turns_left)||0;
+  if(left<=1){
+    if((Number(me.cash)||0)>=debt){
+      await sb.from('players').update({cash:(Number(me.cash)||0)-debt,loan_balance:0,loan_turns_left:0}).eq('id',me.id);
+      localMessage=`대출 상환 기한이 되어 ${money(debt)}을 자동 상환했습니다.`;
+      await refreshPlayers(false); return true;
+    }
+    await sb.from('players').update({cash:0,loan_balance:0,loan_turns_left:0,is_bankrupt:true}).eq('id',me.id);
+    await liquidate(me.id,null);
+    localMessage=`${me.nickname}님이 대출금 ${money(debt)}을 갚지 못해 파산했습니다.`;
+    const idx=players.findIndex(p=>p.id===me.id),next=players[(idx+1)%players.length];
+    if(next) await sb.from('rooms').update({current_turn:next.id}).eq('id',room.id);
+    await Promise.all([refreshPlayers(false),refreshRoom(false)]); await checkGameOver(); renderApp();
+    return false;
+  }
+  await sb.from('players').update({loan_turns_left:left-1}).eq('id',me.id);
+  localMessage=`대출 상환까지 ${left-1}턴 남았습니다. 상환액 ${money(debt)}`;
+  await refreshPlayers(false); return true;
+}
+
 function upgradeModalHTML(){
   const pos=upgradeModal,sp=BOARD[pos]; if(!sp) return '';
   const lvl=cityLevels[pos]||0; const cost=upgradeCost(pos); const next=tollFor(pos,playerId)*LEVEL_MULT[1]/LEVEL_MULT[lvl];
@@ -868,14 +912,14 @@ function assetModalHTML(){
     <button class="buy-close" onclick="closeAssets()">×</button>
     <p class="eyebrow">MY ASSETS</p><h2>내 도시</h2>
     <p class="finance-desc">도시를 처분하면 구입가의 60%를 돌려받습니다.</p>
-    <div class="asset-list">${mine.length?mine.map(pos=>`<div class="asset-row"><div><strong>${esc(BOARD[pos].n)}</strong><span>${cityLevels[pos]||0}단계 · 통행료 ${money(tollFor(pos,playerId))}</span></div><button class="sell-btn" onclick="sellCity(${pos})">${money(Math.round(BOARD[pos].p*.6))}에 매각</button></div>`).join(''):'<p class="muted">보유한 도시가 없습니다.</p>'}</div>
+    <div class="asset-list">${mine.length?mine.map(pos=>`<div class="asset-row"><div><strong>${esc(BOARD[pos].n)}</strong><span>${cityLevels[pos]||0}단계 · 통행료 ${money(tollFor(pos,playerId))}</span></div><button class="sell-btn" onclick="sellCity(${pos})">${money(Math.round((Number(BOARD[pos].p)||0)*.6*MAN))}에 매각</button></div>`).join(''):'<p class="muted">보유한 도시가 없습니다.</p>'}</div>
     <button class="buy-secondary wide" onclick="closeAssets()">닫기</button>
   </section></div>`;
 }
 function closeAssets(){ assetModal=false; renderApp(); }
 async function sellCity(pos){
   const me=players.find(p=>p.id===playerId); if(!me||cityOwners[pos]!==playerId) return;
-  const price=Math.round((BOARD[pos].p||0)*.6);
+  const price=Math.round((Number(BOARD[pos].p)||0)*.6*MAN);
   me.cash=(Number(me.cash)||0)+price; delete cityOwners[pos]; delete cityLevels[pos];
   await sb.from('players').update({cash:me.cash}).eq('id',me.id);
   await sb.from('city_owners').delete().eq('room_id',room.id).eq('position',pos);
@@ -908,11 +952,12 @@ async function liquidate(pid,creditorId){
 }
 async function aiBuyCity(aiId,pos){
   const ai=players.find(p=>p.id===aiId),sp=BOARD[pos]; if(!ai||!sp||sp.t!=='city'||cityOwners[pos]) return;
-  if((Number(ai.cash)||0)>sp.p*1.8&&Math.random()<.78){
-    await sb.from('players').update({cash:(Number(ai.cash)||0)-sp.p}).eq('id',ai.id);
+  const price=cityPrice(sp);
+  if((Number(ai.cash)||0)>price*1.8&&Math.random()<.78){
+    await sb.from('players').update({cash:(Number(ai.cash)||0)-price}).eq('id',ai.id);
     cityOwners[pos]=aiId; cityLevels[pos]=0;
     await saveOwnerToServer(pos,aiId);
-    localMessage=`${ai.nickname}가 ${sp.n}을(를) 구입했습니다.`; sfx('coin');
+    localMessage=`${ai.nickname}가 ${sp.n}을(를) ${money(price)}에 구입했습니다.`; sfx('coin');
   }
 }
 async function refreshChat(){
@@ -959,8 +1004,8 @@ function buyModalHTML(){
         <h2>${esc(sp.n)}</h2>
         <p class="buy-desc">이 도시를 구입하면 다른 플레이어가 도착할 때 통행료를 받을 수 있습니다.</p>
         <div class="buy-stats">
-          <div><span>구입 가격</span><strong>${sp.p}만</strong></div>
-          <div><span>예상 통행료</span><strong>${toll}만</strong></div>
+          <div><span>구입 가격</span><strong>${money(cityPrice(sp))}</strong></div>
+          <div><span>예상 통행료</span><strong>${money(toll*MAN)}</strong></div>
           <div><span>내 보유 현금</span><strong>${money(me?.cash||0)}</strong></div>
         </div>
         <div class="buy-actions">
@@ -975,9 +1020,11 @@ function closeBuy(){ buyModal=null; renderApp(); }
 async function buyCity(){
   const sp=BOARD[buyModal]; const me=players.find(p=>p.id===playerId);
   if(!sp||!me) return;
-  if(me.cash<sp.p){ localMessage='현금이 부족해 구입할 수 없습니다.'; buyModal=null; renderApp(); return; }
-  me.cash-=sp.p; cityOwners[sp.i]=playerId; saveOwners(); buyModal=null;
-  localMessage=`${sp.n}을(를) ${money(sp.p)}에 구입했습니다.`; renderApp();
+  const price=cityPrice(sp);
+  if(me.cash<price){ localMessage='현금이 부족해 구입할 수 없습니다.'; buyModal=null; renderApp(); return; }
+  me.cash-=price; cityOwners[sp.i]=playerId; saveOwners(); buyModal=null;
+  localMessage=`${sp.n}을(를) ${money(price)}에 구입했습니다.`; renderApp();
+  await sb.from('players').update({cash:me.cash}).eq('id',me.id);
   await saveOwnerToServer(sp.i,playerId);
   await refreshOwners(true);
 }
@@ -1252,7 +1299,7 @@ function renderGame(me){
 
   const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
     <span class="player-dot" style="background:${playerColor(p)}">${esc(p.nickname.slice(0,1))}</span>
-    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}${p.is_ai?' <span class="ai-mini">AI</span>':''}</strong><span>${money(p.cash)} · ${esc(BOARD[displayPos(p)]?.n||'출발')}</span></div>
+    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}${p.is_ai?' <span class="ai-mini">AI</span>':''}</strong><span>${money(p.cash)} · ${esc(BOARD[displayPos(p)]?.n||'출발')}${Number(p.loan_balance)>0?` · 대출 ${money(p.loan_balance)} (${p.loan_turns_left||0}턴)`:''}</span></div>
     ${p.id===room.current_turn?'<span class="turn-badge">TURN</span>':''}</article>`).join('');
 
   app.innerHTML=`<main class="game-page">
@@ -1327,6 +1374,8 @@ async function rollDice(){
   if(busy||animating) return;
   const mover=players.find(p=>p.id===playerId);
   const fromPos=mover?.position??0;
+  const canAct=await processLoanBeforeTurn();
+  if(!canAct){ busy=false; renderApp(); return; }
   if(mover?.in_jail&&mover.jail_turns_left>0){
     busy=true;
     if((Number(mover.cash)||0)>=30000){
@@ -1436,7 +1485,7 @@ async function restartGame(){
   if(!players.find(p=>p.id===playerId)?.is_host) return;
   await sb.from('city_owners').delete().eq('room_id',room.id);
   for(const pl of players){
-    await sb.from('players').update({cash:100000,position:0,is_bankrupt:false,in_jail:false,jail_turns_left:0,loan_balance:0,is_ready:true}).eq('id',pl.id);
+    await sb.from('players').update({cash:1000000,position:0,is_bankrupt:false,in_jail:false,jail_turns_left:0,loan_balance:0,loan_turns_left:0,is_ready:true}).eq('id',pl.id);
   }
   await sb.from('rooms').update({status:'playing',current_turn:playerId,turn_number:1,dice_1:null,dice_2:null,last_event:'새 게임을 시작했습니다.'}).eq('id',room.id);
   cityOwners={}; cityLevels={}; saveOwners(); await Promise.all([refreshPlayers(false),refreshRoom(false)]); renderApp();
