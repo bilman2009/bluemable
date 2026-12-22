@@ -159,6 +159,14 @@ body::after{content:'';position:fixed;inset:0;z-index:-2;opacity:.35;background-
 @media(max-width:980px){.game-layout{grid-template-columns:1fr}.game-side{grid-template-columns:1fr 1fr}.players-panel{grid-column:1/-1}}
 @media(max-width:780px){.home{grid-template-columns:1fr;gap:1rem;padding-top:2rem}.hero{text-align:center;padding-bottom:0}.logo-mark{margin:0 auto 1.5rem}.hero-copy br{display:none}.player-grid{grid-template-columns:1fr}.lobby-head{grid-template-columns:auto 1fr auto}.lobby-head h1{font-size:1.35rem}.game-topbar{flex-wrap:wrap}.round-box{border:0}}
 @media(max-width:560px){.game-side{grid-template-columns:1fr}.board-panel{padding:5px;border-radius:22px}.board{gap:1.5px;padding:5px;border-radius:18px}.space{border-radius:5px;border-top-width:3px}.space-price{display:none}.board-title{font-size:.9rem}.game-page{width:calc(100% - .7rem)}.turn-status{padding:.35rem .6rem}}
+
+.ai-panel{display:flex;align-items:center;gap:.6rem;margin-top:.9rem;padding:.8rem 1rem;border-radius:22px;background:linear-gradient(145deg,#eef7ff,#fffaf0);border:2px solid #fff;box-shadow:var(--shadow-sm)}
+.ai-panel div{flex:1;min-width:0}.ai-panel strong{display:block;color:#4f6f9f;font-size:.82rem}.ai-panel span{display:block;color:#9aa5b8;font-size:.66rem;margin-top:.12rem;font-weight:600}
+.ai-panel select{border:2px solid #dcecff;background:#fff;color:#54709a;border-radius:13px;padding:.55rem .65rem;font-weight:800;font-size:.75rem;outline:none}
+.badge.ai{background:#dcecff;color:#3f7fce}
+.remove-ai{position:absolute;top:.45rem;right:.45rem;width:24px;height:24px;border-radius:50%;border:0;background:#fff0f0;color:#e57a7a;font-weight:900;line-height:1;font-size:.9rem}
+.remove-ai:hover{background:#ffe0e0;transform:scale(1.08)}
+.ai-mini{display:inline-block;background:#dcecff;color:#3f7fce;font-size:.5rem;padding:.08rem .28rem;border-radius:999px;vertical-align:middle;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -300,6 +308,8 @@ let busy = false;
 let localMessage = '';
 let rolling = false;
 let lastLanded = null;
+let aiTimer = null;
+let aiTurnId = null;
 
 function cleanupChannels(){
   if(dbChannel){ sb.removeChannel(dbChannel); dbChannel=null; }
@@ -454,20 +464,33 @@ function renderLobby(me){
   const allReady=players.length>=2 && players.every(p=>p.is_ready);
   const cards=players.map((p,idx)=>`<article class="player-card ${p.is_ready?'ready':''}">
     <div class="avatar">${esc(p.nickname.slice(0,1).toUpperCase())}</div>
-    <div class="player-info"><div class="name-row"><strong>${esc(p.nickname)}</strong>${p.is_host?'<span class="badge">방장</span>':''}</div>
+    <div class="player-info"><div class="name-row"><strong>${esc(p.nickname)}</strong>${p.is_host?'<span class="badge">방장</span>':''}${p.is_ai?`<span class="badge ai">AI ${p.ai_level==='easy'?'하':p.ai_level==='hard'?'상':'중'}</span>`:''}</div>
     <span class="status ${onlineIds.has(p.id)?'online':''}">${onlineIds.has(p.id)?'접속 중':'오프라인'}</span></div>
-    <div class="seat">${idx+1}</div><span class="ready-tag ${p.is_ready?'on':''}">${p.is_ready?'준비 완료':'대기'}</span></article>`).join('');
+    <div class="seat">${idx+1}</div><span class="ready-tag ${p.is_ready?'on':''}">${p.is_ready?'준비 완료':'대기'}</span>${(p.is_ai&&me.is_host)?`<button class="remove-ai" data-remove-ai="${p.id}" title="AI 삭제">×</button>`:''}</article>`).join('');
   const empties=Array.from({length:Math.max(0,(room.max_players||4)-players.length)},()=>`<article class="player-card empty"><div class="avatar">+</div><div class="player-info"><strong>빈 자리</strong><span class="status">친구를 기다리는 중</span></div></article>`).join('');
   app.innerHTML=`<main class="lobby">
     <header class="lobby-head"><button class="ghost small" id="leave">← 나가기</button><div><p class="eyebrow">WAITING ROOM</p><h1>대기방</h1></div><button class="secondary small" id="copy">초대 링크</button></header>
     <section class="room-code-card"><span>방 코드</span><strong>${esc(room.code)}</strong><p>친구에게 코드를 알려주거나 초대 링크를 보내세요.</p></section>
-    <section class="player-grid">${cards}${empties}</section>
+    <section class="player-grid">${cards}${empties}</section>${me.is_host?`<section class="ai-panel"><div><strong>AI 플레이어</strong><span>빈자리를 AI로 채워요</span></div><select id="ai-level"><option value="easy">난이도 하</option><option value="medium" selected>난이도 중</option><option value="hard">난이도 상</option></select><button class="secondary small" id="add-ai" ${players.length>=4?'disabled':''}>AI 추가</button></section>`:''}
     <p id="err" class="error center"></p>
     <footer class="lobby-actions"><button class="ready-button ${me.is_ready?'cancel':''}" id="ready">${me.is_ready?'준비 취소':'준비하기'}</button>
     ${me.is_host?`<button class="primary start" id="start" ${(!allReady||busy)?'disabled':''}>게임 시작</button>`:''}</footer></main>`;
   $('leave').onclick=leaveRoom;
   $('copy').onclick=async()=>{ const url=`${location.origin}${location.pathname}?room=${room.code}`; await navigator.clipboard.writeText(url); $('copy').textContent='복사됨!'; setTimeout(()=>{const b=$('copy'); if(b)b.textContent='초대 링크';},1600); };
   $('ready').onclick=async()=>{ busy=true; await sb.from('players').update({is_ready:!me.is_ready}).eq('id',me.id); busy=false; };
+  if($('add-ai')) $('add-ai').onclick=async()=>{
+    const level=$('ai-level').value;
+    const {error}=await sb.rpc('add_ai_player',{p_room_id:room.id,p_host_id:playerId,p_level:level});
+    if(error) $('err').textContent=error.message.includes('ROOM_FULL')?'자리가 가득 찼습니다.':'AI를 추가하지 못했습니다.';
+    await refreshPlayers();
+  };
+  document.querySelectorAll('[data-remove-ai]').forEach(btn=>{
+    btn.onclick=async()=>{
+      const {error}=await sb.rpc('remove_ai_player',{p_room_id:room.id,p_host_id:playerId,p_player_id:btn.dataset.removeAi});
+      if(error) $('err').textContent='AI를 삭제하지 못했습니다.';
+      await refreshPlayers();
+    };
+  });
   if($('start')) $('start').onclick=async()=>{
     busy=true; $('err').textContent='';
     const {error}=await sb.rpc('start_game',{p_room_id:room.id,p_player_id:playerId});
@@ -498,7 +521,7 @@ function renderGame(me){
 
   const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
     <span class="player-dot" style="background:${COLORS[(p.turn_order||1)-1]||COLORS[0]}">${esc(p.nickname.slice(0,1))}</span>
-    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}</strong><span>${money(p.cash)} · ${esc(BOARD[p.position]?.n||'출발')}</span></div>
+    <div><strong>${esc(p.nickname)}${p.id===playerId?' (나)':''}${p.is_ai?' <span class="ai-mini">AI</span>':''}</strong><span>${money(p.cash)} · ${esc(BOARD[p.position]?.n||'출발')}</span></div>
     ${p.id===room.current_turn?'<span class="turn-badge">TURN</span>':''}</article>`).join('');
 
   app.innerHTML=`<main class="game-page">
@@ -533,6 +556,7 @@ function renderGame(me){
   </main>`;
   $('leave-game').onclick=leaveRoom;
   $('roll').onclick=rollDice;
+  scheduleAI(me);
 }
 
 async function rollDice(){
@@ -552,6 +576,38 @@ async function rollDice(){
     const landed=BOARD[data.position];
     lastLanded=data.position;
     localMessage=`${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
+      (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
+      (data.jail_escaped?' · 무인도 탈출!':'');
+  }
+  await Promise.all([refreshPlayers(false),refreshRoom(false)]);
+  renderApp();
+}
+
+function scheduleAI(me){
+  if(!room||room.status!=='playing'||!me?.is_host){ aiTurnId=null; if(aiTimer){clearTimeout(aiTimer);aiTimer=null;} return; }
+  const current=players.find(p=>p.id===room.current_turn);
+  if(!current?.is_ai){ aiTurnId=null; if(aiTimer){clearTimeout(aiTimer);aiTimer=null;} return; }
+  if(aiTurnId===current.id && aiTimer) return;
+  if(aiTimer) clearTimeout(aiTimer);
+  aiTurnId=current.id;
+  const delay=current.ai_level==='easy'?1500:current.ai_level==='hard'?550:950;
+  aiTimer=setTimeout(()=>{ aiTimer=null; aiTurnId=null; runAITurn(current.id); },delay);
+}
+
+async function runAITurn(aiId){
+  const ai=players.find(p=>p.id===aiId);
+  if(!ai) return;
+  localMessage=ai.nickname+'가 주사위를 굴립니다...';
+  renderApp();
+  const {data,error}=await sb.rpc('roll_dice',{p_room_id:room.id,p_player_id:aiId});
+  if(error){
+    localMessage='AI가 움직이지 못했어요.';
+    renderApp(); return;
+  }
+  if(data){
+    const landed=BOARD[data.position];
+    lastLanded=data.position;
+    localMessage=`${ai.nickname}: ${data.dice1} + ${data.dice2} = ${data.sum} · ${landed?.n||''} 칸으로 이동`+
       (data.salary?` · 월급 ${money(data.salary)}`:'')+(data.double?' · 더블! 한 번 더':'')+
       (data.jail_escaped?' · 무인도 탈출!':'');
   }
