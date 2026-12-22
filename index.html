@@ -493,6 +493,48 @@ body::after{opacity:.13}
 @media(max-width:980px){.game-layout{width:100%;max-width:none}.board{width:100%!important;max-width:none}}
 @media(max-height:820px) and (min-width:981px){.board{width:calc(100vh - 145px)!important;max-width:calc(100vh - 145px)}.space{font-size:15px!important}}
 @media(max-height:700px) and (min-width:981px){.board{width:calc(100vh - 125px)!important;max-width:calc(100vh - 125px)}.space{font-size:13px!important}.game-topbar{padding-top:.45rem;padding-bottom:.45rem}}
+
+/* ===== 황금 열쇠 ===== */
+.gold-backdrop{position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:rgba(7,11,18,.8);backdrop-filter:blur(10px);animation:buyFade .2s ease}
+.gold-card{width:min(370px,100%);border-radius:26px;overflow:hidden;background:#2b2a3f;border:1px solid #6f5d35;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:buyPop .32s cubic-bezier(.2,.9,.3,1.15)}
+.gold-top{height:76px;display:flex;align-items:center;justify-content:center;gap:.6rem;background:#4b3d20;border-bottom:1px solid #7b6638}
+.gold-top p{margin:0;font-size:.7rem;font-weight:900;letter-spacing:.22em;color:#f0d48e}
+.gold-key{font-size:1.8rem}
+.gold-body{padding:1.15rem 1.35rem 1.35rem;text-align:center}
+.gold-icon{display:block;font-size:2.4rem;line-height:1;margin-bottom:.45rem}
+.gold-kicker{margin:0 0 .15rem;font-size:.62rem;font-weight:900;letter-spacing:.18em;color:#c7ab66}
+.gold-body h2{margin:0 0 .4rem;font-size:1.5rem;color:#fbf6e8}
+.gold-desc{margin:0 0 1.1rem;font-size:.86rem;line-height:1.55;color:#b9b3c9}
+.gold-confirm{width:100%;border:0;border-radius:14px;padding:.82rem;background:#d8b45c;color:#2b2411;font-weight:900;font-size:.92rem;font-family:inherit;cursor:pointer}
+.gold-confirm:hover{background:#e5c574}
+
+/* ===== 금융·자산·채팅 ===== */
+.owner-flag b{position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:50%;background:#172033;color:#ffe08a;font-size:7px;display:grid;place-items:center;border:1px solid #ffe08a}
+.finance-bar{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.5rem}
+.finance-bar button{border:1px solid #43536d;background:#334158;color:#cfdaeb;border-radius:11px;padding:.5rem .35rem;font-size:.74rem;font-weight:800;font-family:inherit;cursor:pointer}
+.finance-bar button:hover{background:#3b4a63}
+.finance-card{position:relative;width:min(400px,100%);background:#263246;border:1px solid #3c4d67;border-radius:24px;padding:1.4rem;box-shadow:0 30px 90px rgba(0,0,0,.62);animation:buyPop .3s cubic-bezier(.2,.9,.3,1.15)}
+.finance-card h2{margin:.15rem 0 .4rem;font-size:1.5rem;color:#f4f7fc}
+.finance-desc{margin:0 0 .9rem;font-size:.84rem;line-height:1.5;color:#9dabc0}
+.finance-stat{display:flex;justify-content:space-between;align-items:center;padding:.65rem .75rem;margin-bottom:.45rem;border-radius:12px;background:#202b3c;border:1px solid #35445b;font-size:.82rem;color:#9fb0c7}
+.finance-stat strong{color:#e8c472;font-size:.96rem}
+.upgrade-head{height:62px;margin:-1.4rem -1.4rem 1rem;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;color:#172033}
+.asset-list{max-height:260px;overflow:auto;margin-bottom:1rem}
+.asset-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem;border-radius:12px;background:#202b3c;border:1px solid #35445b;margin-bottom:.4rem}
+.asset-row strong{display:block;font-size:.85rem;color:#e8eef8}
+.asset-row span{display:block;font-size:.7rem;color:#8fa0b7;margin-top:.15rem}
+.sell-btn{border:0;border-radius:9px;padding:.45rem .55rem;background:#3b3428;color:#e5c06a;font-size:.7rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+.buy-secondary.wide{width:100%}
+.buy-primary:disabled,.buy-secondary:disabled{opacity:.45;cursor:not-allowed}
+.chat-card{width:min(380px,100%);height:min(520px,82vh);display:flex;flex-direction:column;background:#263246;border:1px solid #3c4d67;border-radius:24px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.62)}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem;border-bottom:1px solid #35445b;color:#e8eef8}
+.chat-head .buy-close{position:static}
+.chat-list{flex:1;overflow:auto;padding:.8rem;display:flex;flex-direction:column;gap:.45rem;background:#202b3c}
+.chat-line{background:#2b394f;border-radius:10px;padding:.5rem .6rem;font-size:.8rem;color:#dbe5f1}
+.chat-line b{display:block;color:#8fb2dd;font-size:.68rem;margin-bottom:.12rem}
+.chat-input{display:flex;gap:.4rem;padding:.65rem;border-top:1px solid #35445b}
+.chat-input input{flex:1;border:1px solid #3c4e68;border-radius:10px;background:#202b3c;color:#eef2f9;padding:.6rem;font-family:inherit;font-size:.82rem}
+.chat-input button{border:0;border-radius:10px;padding:.6rem .8rem;background:#5b88c7;color:#fff;font-weight:900;font-family:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -554,7 +596,7 @@ function createClient(url,key){
       on(){return ch;},
       subscribe(cb){
         if(name.startsWith('lobby-db')){
-          timer=setInterval(()=>{ if(typeof refreshPlayers==='function') refreshPlayers(); if(typeof refreshRoom==='function') refreshRoom(); if(typeof refreshOwners==='function') refreshOwners(); },1500);
+          timer=setInterval(()=>{ if(typeof refreshPlayers==='function') refreshPlayers(); if(typeof refreshRoom==='function') refreshRoom(); if(typeof refreshOwners==='function') refreshOwners(); if(typeof refreshChat==='function') refreshChat(); },1500);
         }
         if(name.startsWith('presence')) onlineIds=new Set(players.map(p=>p.id));
         if(cb) setTimeout(()=>cb('SUBSCRIBED'),0);
@@ -660,6 +702,15 @@ let rollStopTimer = null;
 let buyModal = null;
 let cityOwners = {};
 let remoteRollTimer = null;
+let goldModal = null;
+let upgradeModal = null;
+let loanModal = null;
+let assetModal = null;
+let chatOpen = false;
+let chatMessages = [];
+let cityLevels = {};
+let lastHeartbeat = 0;
+let lastDisconnectSweep = 0;
 const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
 const displayPos = (p) => animPositions[p.id] ?? p.position;
 const ownerKey = () => 'bm_owners_'+(room?.code||'');
@@ -669,17 +720,232 @@ async function refreshOwners(shouldRender=false){
   if(!room) return;
   const {data,error}=await sb.from('city_owners').select('*').eq('room_id',room.id);
   if(!error && Array.isArray(data)){
-    cityOwners={}; data.forEach(o=>{ if(o&&o.position!=null&&o.player_id) cityOwners[o.position]=o.player_id; }); saveOwners();
+    cityOwners={}; cityLevels={}; data.forEach(o=>{ if(o&&o.position!=null&&o.player_id){ cityOwners[o.position]=o.player_id; cityLevels[o.position]=Number(o.level)||0; } }); saveOwners();
     if(shouldRender) renderApp();
   }
 }
 async function saveOwnerToServer(position,playerId){
-  const {error}=await sb.from('city_owners').insert({room_id:room.id,position,player_id:playerId});
+  const {error}=await sb.from('city_owners').insert({room_id:room.id,position,player_id:playerId,level:0});
   if(error && !String(error.message||'').includes('duplicate') && error.code!=='23505'){
     try{ await sb.from('city_owners').update({player_id:playerId}).eq('room_id',room.id).eq('position',position); }catch(e){}
   }
 }
 function ownerOf(i){ const id=cityOwners[i]; return players.find(p=>p.id===id)||null; }
+const LEVEL_MULT=[1,2,4,7];
+function groupPositions(g){ return BOARD.filter(x=>x.g===g&&x.t==='city').map(x=>x.i); }
+function hasMonopoly(ownerId,g){ if(!ownerId||!g) return false; const ps=groupPositions(g); return ps.length>0&&ps.every(i=>cityOwners[i]===ownerId); }
+function tollFor(pos,ownerId){
+  const sp=BOARD[pos]; if(!sp||sp.t!=='city') return 0;
+  const base=sp.toll||Math.round((sp.p||0)*0.9);
+  const lvl=Math.min(3,cityLevels[pos]||0);
+  return Math.round(base*LEVEL_MULT[lvl]*(hasMonopoly(ownerId,sp.g)?2:1));
+}
+function upgradeCost(pos){ const sp=BOARD[pos]; return Math.round((sp?.p||0)*0.55); }
+
+const GOLD_CARDS = [
+  {icon:'💰',title:'횡재수',desc:'은행에서 30,000원을 받습니다.',cash:30000},
+  {icon:'🧾',title:'세금 고지서',desc:'세금으로 20,000원을 냅니다.',cash:-20000},
+  {icon:'🏁',title:'출발지로',desc:'출발지로 이동하고 월급 30,000원을 받습니다.',moveTo:0,cash:30000},
+  {icon:'🏝️',title:'무인도行',desc:'무인도로 이동합니다. 두 턴 동안 쉽니다.',jail:true},
+  {icon:'↩️',title:'뒤로 세 칸',desc:'현재 위치에서 세 칸 뒤로 이동합니다.',moveBy:-3},
+  {icon:'🤝',title:'분배금',desc:'모든 플레이어에게 10,000원씩 줍니다.',eachPay:10000},
+  {icon:'🎁',title:'축하금',desc:'모든 플레이어에게서 10,000원씩 받습니다.',eachReceive:10000},
+  {icon:'🎟️',title:'복권 당첨',desc:'복권에 당첨되어 50,000원을 받습니다.',cash:50000}
+];
+function pickGoldCard(){ return GOLD_CARDS[Math.floor(Math.random()*GOLD_CARDS.length)]; }
+function goldModalHTML(){
+  const c=goldModal; if(!c) return '';
+  return `<div class="gold-backdrop" onclick="if(event.target===this)closeGold()">
+    <section class="gold-card" role="dialog" aria-modal="true" aria-label="황금 열쇠">
+      <div class="gold-top"><span class="gold-key">🔑</span><p>GOLDEN KEY</p></div>
+      <div class="gold-body">
+        <span class="gold-icon">${c.icon}</span>
+        <p class="gold-kicker">황금 열쇠</p>
+        <h2>${esc(c.title)}</h2>
+        <p class="gold-desc">${esc(c.desc)}</p>
+        <button class="gold-confirm" onclick="confirmGold()">확인</button>
+      </div>
+    </section>
+  </div>`;
+}
+function closeGold(){ goldModal=null; renderApp(); }
+async function confirmGold(){
+  const c=goldModal; if(!c) return;
+  goldModal=null; renderApp();
+  await applyGoldenKey(playerId,c);
+}
+async function applyGoldenKey(pid,card){
+  const p=players.find(x=>x.id===pid); if(!p) return;
+  let cash=Number(p.cash)||0;
+  const patch={};
+  if(card.cash) cash+=card.cash;
+  if(card.eachPay){
+    const amount=card.eachPay;
+    for(const other of players.filter(x=>x.id!==pid&&!x.is_bankrupt)){
+      const nc=(Number(other.cash)||0)+amount;
+      await sb.from('players').update({cash:nc}).eq('id',other.id);
+    }
+    cash-=amount*players.filter(x=>x.id!==pid&&!x.is_bankrupt).length;
+  }
+  if(card.eachReceive){
+    const amount=card.eachReceive;
+    for(const other of players.filter(x=>x.id!==pid&&!x.is_bankrupt)){
+      const nc=(Number(other.cash)||0)-amount;
+      const up={cash:nc}; if(nc<0) up.is_bankrupt=true;
+      await sb.from('players').update(up).eq('id',other.id);
+    }
+    cash+=amount*players.filter(x=>x.id!==pid&&!x.is_bankrupt).length;
+  }
+  patch.cash=cash;
+  if(cash<0) patch.is_bankrupt=true;
+  if(card.moveTo!=null) patch.position=card.moveTo;
+  if(card.moveBy!=null) patch.position=(p.position+card.moveBy+40)%40;
+  if(card.jail){ patch.position=10; patch.in_jail=true; patch.jail_turns_left=2; }
+  await sb.from('players').update(patch).eq('id',pid);
+  localMessage=`황금 열쇠: ${card.title} · ${card.desc}`;
+  await Promise.all([refreshPlayers(false),refreshRoom(false),refreshOwners(false)]);
+  await checkGameOver();
+  renderApp();
+}
+
+function loanModalHTML(){
+  const me=players.find(p=>p.id===playerId); const debt=Number(me?.loan_balance)||0;
+  return `<div class="buy-backdrop" onclick="if(event.target===this)closeLoan()"><section class="finance-card">
+    <button class="buy-close" onclick="closeLoan()">×</button>
+    <p class="eyebrow">BANK</p><h2>은행 대출</h2>
+    <p class="finance-desc">100,000원을 빌리고, 갚을 때 110,000원을 상환합니다.</p>
+    <div class="finance-stat"><span>현재 대출 잔액</span><strong>${money(debt)}</strong></div>
+    <div class="finance-stat"><span>내 현금</span><strong>${money(me?.cash||0)}</strong></div>
+    <div class="buy-actions">
+      <button class="buy-primary" onclick="takeLoan()" ${debt>0?'disabled':''}>100,000원 대출</button>
+      <button class="buy-secondary" onclick="repayLoan()" ${debt<=0?'disabled':''}>전액 상환</button>
+    </div>
+  </section></div>`;
+}
+function closeLoan(){ loanModal=false; renderApp(); }
+async function takeLoan(){
+  const me=players.find(p=>p.id===playerId); if(!me) return;
+  const debt=Number(me.loan_balance)||0; if(debt>0){ loanModal=false; renderApp(); return; }
+  me.cash=(Number(me.cash)||0)+100000; me.loan_balance=110000;
+  await sb.from('players').update({cash:me.cash,loan_balance:110000}).eq('id',me.id);
+  localMessage='은행에서 100,000원을 대출받았습니다. 상환액은 110,000원입니다.';
+  loanModal=false; sfx('coin'); renderApp();
+}
+async function repayLoan(){
+  const me=players.find(p=>p.id===playerId); if(!me) return;
+  const debt=Number(me.loan_balance)||0;
+  if(debt<=0||(Number(me.cash)||0)<debt){ localMessage='상환할 현금이 부족합니다.'; loanModal=false; renderApp(); return; }
+  me.cash-=debt; me.loan_balance=0;
+  await sb.from('players').update({cash:me.cash,loan_balance:0}).eq('id',me.id);
+  localMessage='대출을 모두 상환했습니다.'; loanModal=false; sfx('coin'); renderApp();
+}
+function upgradeModalHTML(){
+  const pos=upgradeModal,sp=BOARD[pos]; if(!sp) return '';
+  const lvl=cityLevels[pos]||0; const cost=upgradeCost(pos); const next=tollFor(pos,playerId)*LEVEL_MULT[1]/LEVEL_MULT[lvl];
+  return `<div class="buy-backdrop" onclick="if(event.target===this)closeUpgrade()"><section class="finance-card">
+    <button class="buy-close" onclick="closeUpgrade()">×</button>
+    <div class="upgrade-head" style="background:${playerColor(players.find(p=>p.id===playerId))}">${esc(sp.s)}</div>
+    <p class="eyebrow">MY CITY</p><h2>${esc(sp.n)}</h2>
+    <p class="finance-desc">건물을 지으면 통행료가 올라갑니다. 현재 ${lvl}단계입니다.</p>
+    <div class="finance-stat"><span>건설 비용</span><strong>${money(cost)}</strong></div>
+    <div class="finance-stat"><span>현재 통행료</span><strong>${money(tollFor(pos,playerId))}</strong></div>
+    <div class="buy-actions"><button class="buy-primary" onclick="upgradeCity()" ${lvl>=3?'disabled':''}>${lvl>=3?'최대 단계':'건물 짓기'}</button><button class="buy-secondary" onclick="closeUpgrade()">닫기</button></div>
+  </section></div>`;
+}
+function closeUpgrade(){ upgradeModal=null; renderApp(); }
+async function upgradeCity(){
+  const pos=upgradeModal,me=players.find(p=>p.id===playerId); if(pos==null||!me) return;
+  const lvl=cityLevels[pos]||0,cost=upgradeCost(pos);
+  if(lvl>=3||me.cash<cost){ localMessage='건물을 지을 현금이 부족합니다.'; upgradeModal=null; renderApp(); return; }
+  me.cash-=cost; cityLevels[pos]=lvl+1;
+  await sb.from('players').update({cash:me.cash}).eq('id',me.id);
+  await sb.from('city_owners').update({level:lvl+1}).eq('room_id',room.id).eq('position',pos);
+  localMessage=`${BOARD[pos].n}에 건물을 지었습니다. (${lvl+1}단계)`; upgradeModal=null; sfx('coin'); renderApp();
+}
+function assetModalHTML(){
+  const mine=Object.keys(cityOwners).filter(k=>cityOwners[k]===playerId).map(Number);
+  return `<div class="buy-backdrop" onclick="if(event.target===this)closeAssets()"><section class="finance-card">
+    <button class="buy-close" onclick="closeAssets()">×</button>
+    <p class="eyebrow">MY ASSETS</p><h2>내 도시</h2>
+    <p class="finance-desc">도시를 처분하면 구입가의 60%를 돌려받습니다.</p>
+    <div class="asset-list">${mine.length?mine.map(pos=>`<div class="asset-row"><div><strong>${esc(BOARD[pos].n)}</strong><span>${cityLevels[pos]||0}단계 · 통행료 ${money(tollFor(pos,playerId))}</span></div><button class="sell-btn" onclick="sellCity(${pos})">${money(Math.round(BOARD[pos].p*.6))}에 매각</button></div>`).join(''):'<p class="muted">보유한 도시가 없습니다.</p>'}</div>
+    <button class="buy-secondary wide" onclick="closeAssets()">닫기</button>
+  </section></div>`;
+}
+function closeAssets(){ assetModal=false; renderApp(); }
+async function sellCity(pos){
+  const me=players.find(p=>p.id===playerId); if(!me||cityOwners[pos]!==playerId) return;
+  const price=Math.round((BOARD[pos].p||0)*.6);
+  me.cash=(Number(me.cash)||0)+price; delete cityOwners[pos]; delete cityLevels[pos];
+  await sb.from('players').update({cash:me.cash}).eq('id',me.id);
+  await sb.from('city_owners').delete().eq('room_id',room.id).eq('position',pos);
+  saveOwners(); localMessage=`${BOARD[pos].n}을(를) ${money(price)}에 매각했습니다.`; assetModal=false; sfx('coin'); renderApp();
+}
+async function chargeToll(payerId,pos,ownerId){
+  const payer=players.find(p=>p.id===payerId),owner=players.find(p=>p.id===ownerId); if(!payer||!owner) return;
+  const toll=tollFor(pos,ownerId); if(toll<=0) return;
+  const paid=Math.min(Number(payer.cash)||0,toll);
+  await sb.from('players').update({cash:(Number(owner.cash)||0)+paid}).eq('id',owner.id);
+  if(paid<toll){
+    await sb.from('players').update({cash:0,is_bankrupt:true}).eq('id',payer.id);
+    await liquidate(payer.id,owner.id);
+    localMessage=`${payer.nickname}님이 ${owner.nickname}님에게 통행료 ${money(toll)}을 내지 못해 파산했습니다.`;
+  }else{
+    await sb.from('players').update({cash:(Number(payer.cash)||0)-toll}).eq('id',payer.id);
+    localMessage=`${payer.nickname}님이 ${owner.nickname}님에게 통행료 ${money(toll)}을 지불했습니다.`;
+  }
+  sfx(paid<toll?'bad':'pay');
+  await Promise.all([refreshPlayers(false),refreshOwners(false)]); await checkGameOver();
+}
+async function liquidate(pid,creditorId){
+  const owned=Object.keys(cityOwners).filter(k=>cityOwners[k]===pid).map(Number);
+  for(const pos of owned){
+    if(creditorId){ cityOwners[pos]=creditorId; await sb.from('city_owners').update({player_id:creditorId,level:0}).eq('room_id',room.id).eq('position',pos); }
+    else { delete cityOwners[pos]; await sb.from('city_owners').delete().eq('room_id',room.id).eq('position',pos); }
+    delete cityLevels[pos];
+  }
+  saveOwners();
+}
+async function aiBuyCity(aiId,pos){
+  const ai=players.find(p=>p.id===aiId),sp=BOARD[pos]; if(!ai||!sp||sp.t!=='city'||cityOwners[pos]) return;
+  if((Number(ai.cash)||0)>sp.p*1.8&&Math.random()<.78){
+    await sb.from('players').update({cash:(Number(ai.cash)||0)-sp.p}).eq('id',ai.id);
+    cityOwners[pos]=aiId; cityLevels[pos]=0;
+    await saveOwnerToServer(pos,aiId);
+    localMessage=`${ai.nickname}가 ${sp.n}을(를) 구입했습니다.`; sfx('coin');
+  }
+}
+async function refreshChat(){
+  if(!room) return;
+  const {data}=await sb.from('chat_messages').select('*').eq('room_id',room.id).order('created_at',{ascending:true}).limit(30);
+  if(Array.isArray(data)){ chatMessages=data; if(chatOpen) renderApp(); }
+}
+function chatModalHTML(){
+  return `<div class="buy-backdrop" onclick="if(event.target===this)closeChat()"><section class="chat-card">
+    <div class="chat-head"><strong>채팅</strong><button class="buy-close" onclick="closeChat()">×</button></div>
+    <div class="chat-list">${chatMessages.length?chatMessages.map(m=>`<div class="chat-line"><b>${esc(m.nickname||'?')}</b><span>${esc(m.message||'')}</span></div>`).join(''):'<p class="muted center">아직 메시지가 없습니다.</p>'}</div>
+    <div class="chat-input"><input id="chat-text" maxlength="120" placeholder="메시지 입력"><button id="chat-send">전송</button></div>
+  </section></div>`;
+}
+function closeChat(){ chatOpen=false; renderApp(); }
+async function sendChat(){
+  const el=$('chat-text'); const text=el?.value.trim(); if(!text) return;
+  const me=players.find(p=>p.id===playerId);
+  await sb.from('chat_messages').insert({room_id:room.id,player_id:playerId,nickname:me?.nickname||'?',message:text});
+  el.value=''; await refreshChat();
+}
+function sfx(kind){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
+    if(!window.__bmAudio) window.__bmAudio=new Ctx(); const ac=window.__bmAudio;
+    const o=ac.createOscillator(),g=ac.createGain(); o.connect(g); g.connect(ac.destination);
+    const map={coin:[660,880],pay:[330,220],bad:[180,90],gold:[880,1200],roll:[420,520]}; const f=map[kind]||[440,440];
+    o.frequency.setValueAtTime(f[0],ac.currentTime); o.frequency.exponentialRampToValueAtTime(f[1],ac.currentTime+.12);
+    g.gain.setValueAtTime(.05,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.16);
+    o.start(); o.stop(ac.currentTime+.17);
+  }catch(e){}
+}
+
 function buyModalHTML(){
   const sp=BOARD[buyModal]; if(!sp) return '';
   const me=players.find(p=>p.id===playerId);
@@ -840,8 +1106,20 @@ async function refreshPlayers(shouldRender=true){
   if(!room) return;
   const {data}=await sb.from('players').select('*').eq('room_id',room.id).order('created_at',{ascending:true});
   players=data||[];
+  const meNow=players.find(p=>p.id===playerId);
+  if(room?.status==='playing'&&meNow?.is_host&&Date.now()-lastDisconnectSweep>30000){
+    lastDisconnectSweep=Date.now();
+    for(const pl of players){
+      if(pl.id===playerId||pl.is_ai||pl.is_bankrupt||!pl.last_seen) continue;
+      if(Date.now()-new Date(pl.last_seen).getTime()>90000){
+        await sb.from('players').update({is_bankrupt:true,is_host:false}).eq('id',pl.id);
+        if(room.current_turn===pl.id){ const nxt=players.find(x=>x.id!==pl.id&&!x.is_bankrupt&&!x.is_ai)||players.find(x=>x.id!==pl.id&&!x.is_bankrupt); if(nxt) await sb.from('rooms').update({current_turn:nxt.id}).eq('id',room.id); }
+        await liquidate(pl.id,null);
+      }
+    }
+  }
   await checkGameOver();
-  if(shouldRender && buyModal===null) renderApp();
+  if(shouldRender && buyModal===null && goldModal===null) renderApp();
 }
 
 async function checkGameOver(){
@@ -969,7 +1247,7 @@ function renderGame(me){
       return `<span class="token ${p.id===room.current_turn?'active':''}" style="background:${c}" title="${esc(p.nickname)}">${esc(p.nickname.slice(0,1))}</span>`;
     }).join('');
     return `<div class="space ${sp.t} ${sp.g?'group-'+sp.g:''} ${corner?'corner':''} ${isHere?'here':''} ${lastLanded===sp.i?'landed':''} ${own?'owned':''}" style="grid-row:${row};grid-column:${col};${own?`--owner:${ownColor};box-shadow:inset 0 0 0 3px ${ownColor},0 0 12px ${ownColor}55;`:''}">
-      <span class="space-name">${esc(sp.s)}</span>${sp.p!=null?`<span class="space-price">${sp.p}만</span>`:''}${own?`<span class="owner-flag" style="background:${ownColor};color:#172033">${esc(own.nickname.slice(0,1))}</span>`:''}<div class="tokens">${tokens}</div></div>`;
+      <span class="space-name">${esc(sp.s)}</span>${sp.p!=null?`<span class="space-price">${sp.p}만</span>`:''}${own?`<span class="owner-flag" style="background:${ownColor};color:#172033">${esc(own.nickname.slice(0,1))}${cityLevels[sp.i]?`<b>${cityLevels[sp.i]}</b>`:''}</span>`:''}<div class="tokens">${tokens}</div></div>`;
   }).join('');
 
   const list=players.map(p=>`<article class="game-player ${p.id===room.current_turn?'current':''}">
@@ -982,7 +1260,7 @@ function renderGame(me){
       <div class="brand"><span class="brand-mark">BM</span><div><p>ROOM CODE</p><strong>${esc(room.code)}</strong></div></div>
       <div class="round-box"><span>ROUND</span><strong>${room.turn_number||1}</strong></div>
       <div class="turn-status"><span class="dot"></span><div><small>현재 차례</small><strong>${esc(current?.nickname||'없음')}</strong></div></div>
-      <button class="icon-btn" id="leave-game">나가기</button>
+      <button class="icon-btn" id="chat-btn">💬 채팅</button><button class="icon-btn" id="leave-game">나가기</button>
     </header>
     <div class="game-layout">
       <section class="board-panel"><div class="board">${cells}
@@ -998,7 +1276,8 @@ function renderGame(me){
           <div class="turn-head"><span class="turn-avatar" style="background:${isMyTurn?myColor:currentColor}">${esc((isMyTurn?me.nickname:current?.nickname||'?').slice(0,1))}</span>
             <div><small>${isMyTurn?'YOUR TURN':'NOW PLAYING'}</small><h2>${isMyTurn?'내 차례입니다':esc(current?.nickname||'플레이어')+'님 차례'}</h2></div></div>
           <p class="turn-desc">${isMyTurn?'주사위를 굴려 말을 이동하세요. 더블이 나오면 한 번 더 굴립니다.':'다른 플레이어가 이동 중입니다. 잠시만 기다려 주세요.'}</p>
-          <button class="roll-btn" id="roll" ${(!isMyTurn||busy)?'disabled':''}>${rolling?'주사위 굴리는 중...':'주사위 굴리기'}</button>
+          <button class="roll-btn" id="roll" ${(!isMyTurn||busy)?'disabled':''}>${rolling?'주사위 굴리는 중...':(me.in_jail&&me.jail_turns_left>0?'보석금 내고 탈출':'주사위 굴리기')}</button>
+          <div class="finance-bar"><button id="loan-btn">🏦 대출</button><button id="asset-btn">🏙️ 내 땅</button></div>
           ${(me.is_host&&!isMyTurn)?`<button class="secondary skip-btn" id="skip">턴 넘기기</button>`:''}
           <p id="err" class="error"></p>
         </section>
@@ -1008,10 +1287,20 @@ function renderGame(me){
     </div>
     <div class="toast ${localMessage?'show':''}">${esc(localMessage)}</div>
     ${buyModal!==null?buyModalHTML():''}
+    ${goldModal!==null?goldModalHTML():''}
+    ${upgradeModal!==null?upgradeModalHTML():''}
+    ${loanModal?loanModalHTML():''}
+    ${assetModal?assetModalHTML():''}
+    ${chatOpen?chatModalHTML():''}
   </main>`;
   $('leave-game').onclick=leaveRoom;
   $('roll').onclick=rollDice;
   if($('skip')) $('skip').onclick=skipTurn;
+  if($('loan-btn')) $('loan-btn').onclick=()=>{ loanModal=true; renderApp(); };
+  if($('asset-btn')) $('asset-btn').onclick=()=>{ assetModal=true; renderApp(); };
+  if($('chat-btn')) $('chat-btn').onclick=()=>{ chatOpen=true; refreshChat(); renderApp(); };
+  if($('chat-send')) $('chat-send').onclick=sendChat;
+  if($('chat-text')) $('chat-text').onkeydown=e=>{ if(e.key==='Enter') sendChat(); };
   scheduleAI(me);
 }
 
@@ -1038,6 +1327,21 @@ async function rollDice(){
   if(busy||animating) return;
   const mover=players.find(p=>p.id===playerId);
   const fromPos=mover?.position??0;
+  if(mover?.in_jail&&mover.jail_turns_left>0){
+    busy=true;
+    if((Number(mover.cash)||0)>=30000){
+      localMessage='보석금 30,000원을 내고 무인도에서 탈출합니다.';
+      await sb.from('players').update({cash:(Number(mover.cash)||0)-30000,in_jail:false,jail_turns_left:0}).eq('id',playerId);
+      await refreshPlayers(false);
+    }else{
+      const left=Math.max(0,(mover.jail_turns_left||1)-1);
+      await sb.from('players').update({jail_turns_left:left,in_jail:left>0}).eq('id',playerId);
+      const idx=players.findIndex(p=>p.id===playerId),next=players[(idx+1)%players.length];
+      if(next) await sb.from('rooms').update({current_turn:next.id,last_event:`${mover.nickname}님이 무인도에서 턴을 쉬었습니다.`}).eq('id',room.id);
+      busy=false; await Promise.all([refreshPlayers(false),refreshRoom(false)]); renderApp(); return;
+    }
+    busy=false;
+  }
   busy=true; rolling=true; localMessage=''; lastLanded=null;
   if(rollStopTimer) clearTimeout(rollStopTimer);
   rollStopTimer=setTimeout(()=>{ if(rolling){ rolling=false; renderApp(); } },2200);
@@ -1068,12 +1372,24 @@ async function rollDice(){
       (result?.salary?` · 월급 ${money(result.salary)}`:'')+(result?.double?' · 더블! 한 번 더':'')+
       (result?.jail_escaped?' · 무인도 탈출!':'');
     await refreshRoom(false);
+    if(result?.double&&room.current_turn!==playerId){
+      await sb.from('rooms').update({current_turn:playerId}).eq('id',room.id); room.current_turn=playerId;
+    }
     renderApp();
     await animateMove(playerId,fromPos,target);
     lastLanded=target;
     const landedCity=BOARD[target];
-    if(landedCity?.t==='city'&&!cityOwners[target]){
-      setTimeout(()=>{ buyModal=target; renderApp(); },320);
+    if(landedCity?.t==='city'){
+      const ownerId=cityOwners[target];
+      if(ownerId&&ownerId!==playerId&&!players.find(p=>p.id===ownerId)?.is_bankrupt){
+        await chargeToll(playerId,target,ownerId);
+      }else if(ownerId===playerId&&(cityLevels[target]||0)<3){
+        setTimeout(()=>{ upgradeModal=target; renderApp(); },320);
+      }else if(!ownerId){
+        setTimeout(()=>{ buyModal=target; renderApp(); },320);
+      }
+    }else if(landedCity?.t==='gold'){
+      setTimeout(()=>{ goldModal=pickGoldCard(); renderApp(); },320);
     }
   }else{
     animating=false;
@@ -1110,8 +1426,20 @@ function renderFinished(){
       <strong>${esc(p.nickname)}</strong><span class="rank-cash">${p.is_bankrupt?'파산':money(p.cash)}</span>
     </div>`).join('')}</div>
     <button class="primary" id="home">홈으로 돌아가기</button>
+    ${players.find(p=>p.id===playerId)?.is_host?'<button class="secondary" id="restart" style="margin-top:.6rem">같은 멤버로 다시 하기</button>':''}
   </section></main>`;
   $('home').onclick=leaveHome;
+  if($('restart')) $('restart').onclick=restartGame;
+}
+
+async function restartGame(){
+  if(!players.find(p=>p.id===playerId)?.is_host) return;
+  await sb.from('city_owners').delete().eq('room_id',room.id);
+  for(const pl of players){
+    await sb.from('players').update({cash:100000,position:0,is_bankrupt:false,in_jail:false,jail_turns_left:0,loan_balance:0,is_ready:true}).eq('id',pl.id);
+  }
+  await sb.from('rooms').update({status:'playing',current_turn:playerId,turn_number:1,dice_1:null,dice_2:null,last_event:'새 게임을 시작했습니다.'}).eq('id',room.id);
+  cityOwners={}; cityLevels={}; saveOwners(); await Promise.all([refreshPlayers(false),refreshRoom(false)]); renderApp();
 }
 
 async function runAITurn(aiId){
@@ -1143,6 +1471,18 @@ async function runAITurn(aiId){
     renderApp();
     await animateMove(aiId,ai.position,target);
     lastLanded=target;
+    const aiLand=BOARD[target];
+    if(aiLand?.t==='gold') await applyGoldenKey(aiId,pickGoldCard());
+    else if(aiLand?.t==='city'){
+      const ownerId=cityOwners[target];
+      if(ownerId&&ownerId!==aiId&&!players.find(p=>p.id===ownerId)?.is_bankrupt) await chargeToll(aiId,target,ownerId);
+      else if(!ownerId) await aiBuyCity(aiId,target);
+      else if(ownerId===aiId&&(cityLevels[target]||0)<3&&(Number(ai.cash)||0)>upgradeCost(target)*2&&Math.random()<.5){
+        cityLevels[target]=(cityLevels[target]||0)+1;
+        await sb.from('players').update({cash:(Number(ai.cash)||0)-upgradeCost(target)}).eq('id',aiId);
+        await sb.from('city_owners').update({level:cityLevels[target]}).eq('room_id',room.id).eq('position',target);
+      }
+    }
   }
   await Promise.all([refreshPlayers(false),refreshRoom(false)]);
   busy=false;
@@ -1182,7 +1522,7 @@ async function refreshRoom(render=true){
       return;
     }
   }
-  if(render && buyModal===null) renderApp();
+  if(render && buyModal===null && goldModal===null) renderApp();
 }
 
 async function leaveRoom(){
@@ -1227,6 +1567,11 @@ async function init(){
   currentCode=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
   if(currentCode) loadRoom(); else renderHome();
 }
+setInterval(async()=>{
+  if(!room||!playerId) return;
+  if(Date.now()-lastHeartbeat<12000) return; lastHeartbeat=Date.now();
+  try{ await sb.from('players').update({last_seen:new Date().toISOString()}).eq('id',playerId); }catch(e){}
+},12000);
 window.__bmBooted = true;
 init();
 </script>
